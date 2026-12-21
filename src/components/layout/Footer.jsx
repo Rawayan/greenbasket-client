@@ -1,5 +1,4 @@
 import {
-  Instagram,
   Mail,
   MapPin,
   Phone,
@@ -53,7 +52,9 @@ const Footer = () => {
                 aria-label="Instagram"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
               >
-                <Instagram size={18} />
+                <span className="text-lg font-bold" aria-hidden="true">
+  ◎
+</span>
               </a>
 
               <a

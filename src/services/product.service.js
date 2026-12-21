@@ -1,23 +1,36 @@
+
 import api from "./api";
 
-export const productService = {
-  async getProducts(params = {}) {
-    const response = await api.get("/products", { params });
-    return response.data;
-  },
-
-  async getCategories() {
-    const response = await api.get("/categories");
-    return response.data;
-  },
-
-  async getStores() {
-    const response = await api.get("/stores");
-    return response.data;
-  },
-
-  async getProductById(id) {
-    const response = await api.get(`/products/${id}`);
-    return response.data;
-  },
+export const getProducts = async (params = {}) => {
+  const response = await api.get("/products", { params });
+  return response.data;
 };
+
+export const getCategories = async () => {
+  const response = await api.get("/categories");
+  return response.data;
+};
+
+export const getStores = async () => {
+  const response = await api.get("/stores");
+  return response.data;
+};
+
+export const getProductById = async (id) => {
+  if (!id) {
+    throw new Error("Product ID is required.");
+  }
+
+  const response = await api.get(`/products/${id}`);
+  return response.data;
+};
+
+// Keep the existing service-object API compatible
+export const productService = {
+  getProducts,
+  getCategories,
+  getStores,
+  getProductById,
+};
+
+export default productService;

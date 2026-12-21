@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import GuestRoute from "../components/routing/GuestRoute";
@@ -23,13 +22,24 @@ import PaymentCancelPage from "../pages/payment/PaymentCancelPage";
 
 import {
   HomePage,
-  AdminDashboardPage,
   ManagerDashboardPage,
   CustomerDashboardPage,
   OrdersPage,
   UnauthorizedPage,
   NotFoundPage,
 } from "../pages/RoutePlaceholders";
+
+import AdminDashboardLayout from "../pages/admin/AdminDashboardLayout";
+import AdminOverviewPage from "../pages/admin/AdminOverviewPage";
+
+import {
+  AdminUsersPage,
+  AdminStoresPage,
+  AdminCategoriesPage,
+  AdminProductsPage,
+  AdminOrdersPage,
+  AdminPaymentsPage,
+} from "../pages/admin/AdminManagementPages";
 
 import { ROUTES } from "../components/routing/routePaths";
 
@@ -97,16 +107,49 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Admin Routes */}
+        {/* Admin Dashboard and nested management pages */}
         <Route
+          path="/admin"
           element={
             <ProtectedRoute allowedRoles={["admin"]} />
           }
         >
-          <Route
-            path={ROUTES.ADMIN}
-            element={<AdminDashboardPage />}
-          />
+          <Route element={<AdminDashboardLayout />}>
+            <Route
+              index
+              element={<AdminOverviewPage />}
+            />
+
+            <Route
+              path="users"
+              element={<AdminUsersPage />}
+            />
+
+            <Route
+              path="stores"
+              element={<AdminStoresPage />}
+            />
+
+            <Route
+              path="categories"
+              element={<AdminCategoriesPage />}
+            />
+
+            <Route
+              path="products"
+              element={<AdminProductsPage />}
+            />
+
+            <Route
+              path="orders"
+              element={<AdminOrdersPage />}
+            />
+
+            <Route
+              path="payments"
+              element={<AdminPaymentsPage />}
+            />
+          </Route>
         </Route>
 
         {/* Store Manager Routes */}

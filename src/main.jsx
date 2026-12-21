@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
 
 import "./index.css";
 
@@ -18,24 +19,20 @@ ReactDOM.createRoot(
   <React.StrictMode>
     <GoogleOAuthProvider clientId={googleClientId}>
       <AuthProvider>
-        <App />
+        <CartProvider>
+          <App />
 
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 3500,
-            style: {
-              borderRadius: "12px",
-              fontSize: "14px",
-            },
-            success: {
-              iconTheme: {
-                primary: "#15803d",
-                secondary: "#ffffff",
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 3500,
+              style: {
+                borderRadius: "12px",
+                fontSize: "14px",
               },
-            },
-          }}
-        />
+            }}
+          />
+        </CartProvider>
       </AuthProvider>
     </GoogleOAuthProvider>
   </React.StrictMode>

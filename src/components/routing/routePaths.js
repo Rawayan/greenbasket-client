@@ -29,6 +29,8 @@ export const ROUTES = {
   ACCOUNT_PROFILE: "/account/profile",
   ORDERS: "/orders",
 
+  ASSISTANT: "/assistant",
+
   UNAUTHORIZED: "/unauthorized",
   NOT_FOUND: "*",
 };

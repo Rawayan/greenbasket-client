@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+
 import {
   Menu,
   X,
@@ -10,6 +11,7 @@ import {
   LayoutDashboard,
   Package,
   ChevronDown,
+  Sparkles,
 } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
@@ -35,8 +37,10 @@ const Navbar = () => {
     switch (user?.role) {
       case "admin":
         return ROUTES.ADMIN;
+
       case "manager":
         return ROUTES.MANAGER;
+
       default:
         return ROUTES.ACCOUNT;
     }
@@ -108,6 +112,18 @@ const Navbar = () => {
               {item.label}
             </NavLink>
           ))}
+
+          {isAuthenticated && user?.role === "customer" && (
+            <NavLink
+              to={ROUTES.ASSISTANT}
+              className={navLinkClass}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles size={15} />
+                AI Assistant
+              </span>
+            </NavLink>
+          )}
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
@@ -145,14 +161,25 @@ const Navbar = () => {
                   </Link>
 
                   {user?.role === "customer" && (
-                    <Link
-                      to={ROUTES.ORDERS}
-                      onClick={closeMenus}
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
-                    >
-                      <Package size={17} />
-                      My Orders
-                    </Link>
+                    <>
+                      <Link
+                        to={ROUTES.ORDERS}
+                        onClick={closeMenus}
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        <Package size={17} />
+                        My Orders
+                      </Link>
+
+                      <Link
+                        to={ROUTES.ASSISTANT}
+                        onClick={closeMenus}
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        <Sparkles size={17} />
+                        AI Assistant
+                      </Link>
+                    </>
                   )}
 
                   <button
@@ -221,6 +248,17 @@ const Navbar = () => {
                 {item.label}
               </NavLink>
             ))}
+
+            {isAuthenticated && user?.role === "customer" && (
+              <Link
+                to={ROUTES.ASSISTANT}
+                onClick={closeMenus}
+                className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+              >
+                <Sparkles size={17} />
+                AI Assistant
+              </Link>
+            )}
 
             {isAuthenticated ? (
               <>

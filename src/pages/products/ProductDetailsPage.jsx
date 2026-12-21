@@ -29,7 +29,7 @@ import {
 } from "../../components/products";
 
 const ProductDetailsPage = () => {
-  const { id } = useParams();
+  const { productId } = useParams();
   const { addToCart, cartActionLoading } = useCart();
 
   const [product, setProduct] = useState(null);
@@ -47,7 +47,7 @@ const ProductDetailsPage = () => {
         setLoading(true);
         setError("");
 
-        const response = await getProductById(id);
+        const response = await getProductById(productId);
         const productData =
           response?.data?.product ||
           response?.data?.data?.product ||
@@ -110,7 +110,7 @@ const ProductDetailsPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [productId]);
 
   const stock = Number(product?.stock ?? 0);
   const isAvailable =

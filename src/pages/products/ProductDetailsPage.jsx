@@ -1,394 +1,412 @@
-import { useEffect, useMemo, useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  CheckCircle2,
-  MapPin,
-  Package,
   ShoppingCart,
-  Store,
+  Minus,
+  Plus,
   Truck,
+  ShieldCheck,
+  RefreshCw,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-import Container from "../../components/ui/Container";
-import Button from "../../components/ui/Button";
-import Badge from "../../components/ui/Badge";
-import LoadingSpinner from "../../components/ui/LoadingSpinner";
-import EmptyState from "../../components/ui/EmptyState";
+import { getProductById, getProducts } from "../../services/product.service";
+import { useCart } from "../../context/CartContext";
 
-import ProductImageGallery from "../../components/products/ProductImageGallery";
-import QuantitySelector from "../../components/products/QuantitySelector";
-import RelatedProducts from "../../components/products/RelatedProducts";
+import {
+  Button,
+  Container,
+  LoadingSpinner,
+  Badge,
+} from "../../components/ui";
 
-import { productService } from "../../services/product.service";
-
-const formatPrice = (amount) =>
-  new Intl.NumberFormat("en-BD", {
-    style: "currency",
-    currency: "BDT",
-    maximumFractionDigits: 0,
-  }).format(Number(amount || 0));
-
-const normalizeProduct = (result) => {
-  const data = result?.data || result;
-
-  return data?.product || data?.data || data;
-};
+import {
+  ProductImageGallery,
+  QuantitySelector,
+  RelatedProducts,
+} from "../../components/products";
 
 const ProductDetailsPage = () => {
   const { id } = useParams();
+  const { addToCart, cartActionLoading } = useCart();
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
-
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [relatedLoading, setRelatedLoading] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    let isMounted = true;
 
-    const loadProduct = async () => {
-      setLoading(true);
-      setError("");
-      setProduct(null);
-      setQuantity(1);
-
+    const fetchProductDetails = async () => {
       try {
-        const result = await productService.getProductById(id);
-        const nextProduct = normalizeProduct(result);
+        setLoading(true);
+        setError("");
 
-        if (!nextProduct || !nextProduct._id) {
-          throw new Error("Product information was not found.");
+        const response = await getProductById(id);
+        const productData =
+          response?.data?.product ||
+          response?.data?.data?.product ||
+          response?.data?.data ||
+          response?.data;
+
+        if (!productData) {
+          throw new Error("Product information could not be loaded.");
         }
 
-        if (!active) return;
+        if (isMounted) {
+          setProduct(productData);
+          setQuantity(1);
+        }
 
-        setProduct(nextProduct);
+        const categoryId =
+          productData.category?._id || productData.category;
 
-        setRelatedLoading(true);
+        if (categoryId) {
+          try {
+            const relatedResponse = await getProducts({
+              category: categoryId,
+              limit: 5,
+            });
 
-        try {
-          const relatedResult = await productService.getProducts({
-            category:
-              nextProduct.category?._id ||
-              nextProduct.category ||
-              "",
-            limit: 5,
-            page: 1,
-          });
+            const relatedData =
+              relatedResponse?.data?.products ||
+              relatedResponse?.data?.data?.products ||
+              relatedResponse?.data?.data ||
+              [];
 
-          const data = relatedResult?.data || {};
-          const items = Array.isArray(data.products)
-            ? data.products
-            : [];
-
-          if (active) {
-            setRelatedProducts(
-              items.filter((item) => item._id !== nextProduct._id)
-            );
+            if (isMounted) {
+              setRelatedProducts(
+                (Array.isArray(relatedData) ? relatedData : [])
+                  .filter((item) => item._id !== productData._id)
+                  .slice(0, 4)
+              );
+            }
+          } catch {
+            if (isMounted) setRelatedProducts([]);
           }
-        } catch {
-          if (active) setRelatedProducts([]);
-        } finally {
-          if (active) setRelatedLoading(false);
+        } else if (isMounted) {
+          setRelatedProducts([]);
         }
-      } catch (requestError) {
-        if (!active) return;
-
-        setError(
-          requestError.response?.data?.message ||
-            requestError.message ||
-            "Unable to load product details."
-        );
+      } catch (fetchError) {
+        if (isMounted) {
+          setError(
+            fetchError?.response?.data?.message ||
+              fetchError.message ||
+              "Failed to load product."
+          );
+        }
       } finally {
-        if (active) setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
 
-    loadProduct();
+    fetchProductDetails();
 
     return () => {
-      active = false;
+      isMounted = false;
     };
   }, [id]);
 
   const stock = Number(product?.stock ?? 0);
-
-  const available =
+  const isAvailable =
     product?.isAvailable !== false && stock > 0;
 
-  const discountPercentage = useMemo(() => {
-    if (!product) return 0;
+  const price = Number(product?.price ?? 0);
+  const compareAtPrice = Number(product?.compareAtPrice ?? 0);
 
-    if (Number(product.discountPercentage) > 0) {
-      return Number(product.discountPercentage);
+  const discountPercentage =
+    product?.discountPercentage ||
+    (compareAtPrice > price && compareAtPrice > 0
+      ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
+      : 0);
+
+  const formatPrice = (amount) =>
+    new Intl.NumberFormat("en-BD", {
+      style: "currency",
+      currency: "BDT",
+      maximumFractionDigits: 2,
+    }).format(amount);
+
+  const handleQuantityChange = (nextQuantity) => {
+    const value = Math.max(1, Math.min(Number(nextQuantity), stock || 1));
+    setQuantity(value);
+  };
+
+  const handleAddToCart = async () => {
+    if (!product?._id) {
+      toast.error("Product information is missing.");
+      return;
     }
 
-    const regularPrice = Number(
-      product.compareAtPrice || product.price || 0
-    );
-
-    const currentPrice = Number(product.price || 0);
-
-    if (regularPrice <= currentPrice || regularPrice <= 0) {
-      return 0;
-    }
-
-    return Math.round(
-      ((regularPrice - currentPrice) / regularPrice) * 100
-    );
-  }, [product]);
-
-  const handleAddToCart = () => {
-    if (!available) {
+    if (!isAvailable) {
       toast.error("This product is currently unavailable.");
       return;
     }
 
-    /*
-      Cart API integration will be connected in STEP 21.
-      Do not simulate a successful cart update here.
-    */
-    toast("Cart integration will be connected in STEP 21.");
+    try {
+      setAddingToCart(true);
+
+      await addToCart(product._id, quantity);
+
+      toast.success(`${product.name} added to cart!`);
+    } catch (addError) {
+      toast.error(
+        addError?.response?.data?.message ||
+          addError?.message ||
+          "Could not add this product to your cart."
+      );
+    } finally {
+      setAddingToCart(false);
+    }
   };
 
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <LoadingSpinner
-          size="large"
-          label="Loading product details..."
-        />
+        <LoadingSpinner />
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <Container>
-        <div className="py-16">
-          <EmptyState
-            title="Product not found"
-            description={
-              error ||
-              "This product may have been removed or is no longer available."
-            }
-            action={
-              <Link
-                to="/shop"
-                className="inline-flex rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white hover:bg-brand-800"
-              >
-                Back to Shop
-              </Link>
-            }
-          />
+      <Container className="py-20">
+        <div className="mx-auto max-w-lg rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+          <h2 className="text-xl font-bold text-gray-900">
+            Product Not Found
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            {error || "The requested product could not be found."}
+          </p>
+
+          <Link to="/shop" className="mt-6 inline-block">
+            <Button>
+              <ArrowLeft size={17} className="mr-2" />
+              Back to Shop
+            </Button>
+          </Link>
         </div>
       </Container>
     );
   }
 
+  const productImages =
+    product.images?.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+
   const categoryName =
-    product.category?.name ||
-    product.categoryName ||
-    "Grocery";
+    product.category?.name || product.categoryName || "Grocery";
 
   const storeName =
-    product.store?.name || "GreenBasket Store";
-
-  const unit =
-    product.unit || product.measurementUnit || "unit";
-
-  const description =
-    product.description ||
-    "Fresh and quality grocery product, carefully selected for your everyday needs.";
-
-  const regularPrice = Number(
-    product.compareAtPrice || product.price || 0
-  );
+    product.store?.name || product.storeName || "GreenBasket Store";
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 sm:py-14">
+    <div className="min-h-screen bg-gray-50 py-8 sm:py-12">
       <Container>
-        <Link
-          to="/shop"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-brand-700"
-        >
-          <ArrowLeft size={17} />
-          Back to Shop
-        </Link>
+        {/* Breadcrumb */}
+        <div className="mb-8">
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-emerald-600"
+          >
+            <ArrowLeft size={17} />
+            Back to Shop
+          </Link>
+        </div>
 
-        <div className="grid grid-cols-1 items-start gap-9 lg:grid-cols-2 lg:gap-14">
-          <ProductImageGallery product={product} />
+        {/* Product Details */}
+        <div className="grid grid-cols-1 gap-8 rounded-2xl bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2 lg:gap-12 lg:p-10">
+          {/* Product Images */}
+          <div>
+            <ProductImageGallery images={productImages} />
+          </div>
 
-          <div className="rounded-3xl border border-gray-100 bg-white p-6 sm:p-8">
+          {/* Product Information */}
+          <div className="flex flex-col">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <Badge variant="primary">
-                {categoryName}
-              </Badge>
-
-              <Badge variant={available ? "success" : "danger"}>
-                {available ? "In Stock" : "Out of Stock"}
-              </Badge>
+              <Badge>{categoryName}</Badge>
 
               {discountPercentage > 0 && (
-                <Badge variant="danger">
+                <Badge variant="success">
                   {discountPercentage}% OFF
                 </Badge>
               )}
+
+              <Badge variant={isAvailable ? "success" : "danger"}>
+                {isAvailable ? "In Stock" : "Out of Stock"}
+              </Badge>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
               {product.name}
             </h1>
 
             {product.sku && (
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-sm text-gray-400">
                 SKU: {product.sku}
               </p>
             )}
 
-            <div className="mt-6 flex flex-wrap items-baseline gap-3">
-              <span className="text-3xl font-extrabold text-brand-800">
-                {formatPrice(product.price)}
+            {/* Price */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <span className="text-3xl font-bold text-emerald-600">
+                {formatPrice(price)}
               </span>
 
-              {regularPrice > Number(product.price) && (
+              {compareAtPrice > price && (
                 <span className="text-lg text-gray-400 line-through">
-                  {formatPrice(regularPrice)}
+                  {formatPrice(compareAtPrice)}
                 </span>
               )}
 
-              <span className="text-sm text-gray-500">
-                / {unit}
-              </span>
+              {discountPercentage > 0 && (
+                <span className="rounded-md bg-red-50 px-2 py-1 text-sm font-semibold text-red-600">
+                  Save {discountPercentage}%
+                </span>
+              )}
             </div>
 
-            <div className="my-7 h-px bg-gray-100" />
+            {/* Unit */}
+            {product.unit && (
+              <p className="mt-2 text-sm text-gray-500">
+                Price per {product.unit}
+              </p>
+            )}
 
-            <section>
-              <h2 className="mb-2 text-sm font-bold text-gray-900">
+            {/* Description */}
+            <div className="mt-7 border-t border-gray-100 pt-6">
+              <h2 className="mb-2 text-base font-semibold text-gray-900">
                 Product Description
               </h2>
 
               <p className="whitespace-pre-line text-sm leading-7 text-gray-600">
-                {description}
+                {product.description ||
+                  "Fresh and quality grocery product from GreenBasket."}
               </p>
-            </section>
+            </div>
 
-            <div className="my-7 h-px bg-gray-100" />
+            {/* Stock */}
+            <div className="mt-5 text-sm text-gray-600">
+              <span className="font-medium text-gray-900">Availability:</span>{" "}
+              {isAvailable
+                ? `${stock} ${product.unit || "items"} available`
+                : "Currently unavailable"}
+            </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 text-sm">
-                <Store
-                  size={19}
-                  className="text-brand-700"
-                />
+            {/* Store */}
+            <div className="mt-2 text-sm text-gray-600">
+              <span className="font-medium text-gray-900">Store:</span>{" "}
+              {storeName}
+            </div>
 
+            {/* Quantity Selector */}
+            <div className="mt-7">
+              <label className="mb-3 block text-sm font-semibold text-gray-900">
+                Select Quantity
+              </label>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center overflow-hidden rounded-lg border border-gray-200">
+                  <button
+                    type="button"
+                    onClick={() => handleQuantityChange(quantity - 1)}
+                    disabled={quantity <= 1 || !isAvailable}
+                    className="p-3 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={16} />
+                  </button>
+
+                  <span className="min-w-12 text-center text-sm font-semibold text-gray-900">
+                    {quantity}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => handleQuantityChange(quantity + 1)}
+                    disabled={quantity >= stock || !isAvailable}
+                    className="p-3 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+
+                <span className="text-sm text-gray-500">
+                  Total:{" "}
+                  <strong className="text-gray-900">
+                    {formatPrice(price * quantity)}
+                  </strong>
+                </span>
+              </div>
+            </div>
+
+            {/* Add to Cart */}
+            <div className="mt-8">
+              <Button
+                block
+                size="lg"
+                disabled={
+                  !isAvailable ||
+                  addingToCart ||
+                  cartActionLoading
+                }
+                loading={addingToCart || cartActionLoading}
+                onClick={handleAddToCart}
+              >
+                <ShoppingCart size={19} className="mr-2" />
+                {isAvailable ? "Add to Cart" : "Out of Stock"}
+              </Button>
+            </div>
+
+            {/* Benefits */}
+            <div className="mt-8 grid grid-cols-1 gap-4 border-t border-gray-100 pt-6 sm:grid-cols-2">
+              <div className="flex items-center gap-3">
+                <div className="rounded-full bg-emerald-50 p-2 text-emerald-600">
+                  <Truck size={20} />
+                </div>
                 <div>
-                  <p className="text-xs text-gray-400">
-                    Available From
+                  <p className="text-sm font-semibold text-gray-900">
+                    Fast Delivery
                   </p>
-
-                  <p className="font-semibold text-gray-800">
-                    {storeName}
+                  <p className="text-xs text-gray-500">
+                    Delivered to your doorstep
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 text-sm">
-                <Package
-                  size={19}
-                  className="text-brand-700"
-                />
-
-                <div>
-                  <p className="text-xs text-gray-400">
-                    Stock Availability
-                  </p>
-
-                  <p className="font-semibold text-gray-800">
-                    {available
-                      ? `${stock} ${unit} available`
-                      : "Currently unavailable"}
-                  </p>
+              <div className="flex items-center gap-3">
+                <div className="rounded-full bg-emerald-50 p-2 text-emerald-600">
+                  <ShieldCheck size={20} />
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3 text-sm">
-                <Truck
-                  size={19}
-                  className="text-brand-700"
-                />
-
                 <div>
-                  <p className="text-xs text-gray-400">
-                    Delivery
+                  <p className="text-sm font-semibold text-gray-900">
+                    Quality Assured
                   </p>
-
-                  <p className="font-semibold text-gray-800">
-                    Home delivery available
+                  <p className="text-xs text-gray-500">
+                    Fresh and trusted products
                   </p>
                 </div>
               </div>
             </div>
-
-            <div className="my-7 h-px bg-gray-100" />
-
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="mb-2 text-sm font-bold text-gray-800">
-                  Select Quantity
-                </p>
-
-                <QuantitySelector
-                  quantity={quantity}
-                  onChange={setQuantity}
-                  max={Math.max(stock, 1)}
-                  disabled={!available}
-                />
-              </div>
-
-              <div className="text-right">
-                <p className="text-xs text-gray-400">
-                  Subtotal
-                </p>
-
-                <p className="text-xl font-extrabold text-gray-900">
-                  {formatPrice(
-                    Number(product.price || 0) * quantity
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <Button
-              fullWidth
-              size="lg"
-              className="mt-7"
-              leftIcon={ShoppingCart}
-              disabled={!available}
-              onClick={handleAddToCart}
-            >
-              {available ? "Add to Cart" : "Out of Stock"}
-            </Button>
-
-            <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-gray-500">
-              <CheckCircle2
-                size={15}
-                className="text-brand-700"
-              />
-              Quality groceries from trusted stores
-            </p>
           </div>
         </div>
 
-        <RelatedProducts
-          products={relatedProducts}
-          loading={relatedLoading}
-        />
+        {/* Related Products */}
+        {relatedProducts.length > 0 && (
+          <div className="mt-14">
+            <RelatedProducts products={relatedProducts} />
+          </div>
+        )}
       </Container>
     </div>
   );

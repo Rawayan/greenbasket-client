@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
+import { useCart } from "../../context/CartContext";
 
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-BD", {
@@ -16,6 +17,8 @@ const formatPrice = (amount) =>
 const ProductCard = ({ product }) => {
   const [adding, setAdding] = useState(false);
 
+  const { addToCart } = useCart();
+
   const image =
     product.images?.[0]?.url ||
     product.images?.[0] ||
@@ -26,7 +29,9 @@ const ProductCard = ({ product }) => {
     product.category?.name || "Grocery";
 
   const stock = Number(product.stock || 0);
-  const available = product.isAvailable !== false && stock > 0;
+
+  const available =
+    product.isAvailable !== false && stock > 0;
 
   const discount =
     Number(product.discountPercentage) ||
@@ -38,12 +43,20 @@ const ProductCard = ({ product }) => {
         )
       : 0);
 
-  const handleAddToCart = () => {
-    // Cart API integration is implemented in STEP 21.
-    // Keep this action intentionally non-mutating until then.
+  const handleAddToCart = async () => {
     setAdding(true);
-    toast("Cart integration is coming in the next step.");
-    setAdding(false);
+
+    try {
+      await addToCart(product._id, 1);
+      toast.success(`${product.name} added to cart.`);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Unable to add this product to cart."
+      );
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -112,6 +125,7 @@ const ProductCard = ({ product }) => {
         {product.rating && (
           <div className="mt-2 flex items-center gap-1 text-xs text-amber-500">
             <Star size={14} fill="currentColor" />
+
             <span className="font-semibold">
               {Number(product.rating).toFixed(1)}
             </span>
@@ -123,6 +137,7 @@ const ProductCard = ({ product }) => {
             fullWidth
             size="md"
             disabled={!available || adding}
+            loading={adding}
             leftIcon={ShoppingCart}
             onClick={handleAddToCart}
           >

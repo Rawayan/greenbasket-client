@@ -1,350 +1,291 @@
+
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-
 import {
   Menu,
   X,
-  ShoppingBasket,
   ShoppingCart,
-  UserRound,
-  LogIn,
+  User,
   LogOut,
   LayoutDashboard,
+  Package,
   ChevronDown,
-  Leaf,
 } from "lucide-react";
-
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { ROUTES } from "../../routes/routePaths";
 import Button from "../ui/Button";
 
-const getDashboardPath = (role) => {
-  switch (role) {
-    case "admin":
-      return "/admin";
-
-    case "manager":
-      return "/manager";
-
-    case "customer":
-      return "/account";
-
-    default:
-      return "/";
-  }
-};
-
-const getDashboardLabel = (role) => {
-  switch (role) {
-    case "admin":
-      return "Admin Dashboard";
-
-    case "manager":
-      return "Manager Dashboard";
-
-    case "customer":
-      return "My Account";
-
-    default:
-      return "Dashboard";
-  }
-};
-
-const navLinkClass = ({ isActive }) =>
-  [
-    "text-sm font-semibold transition-colors",
-    isActive
-      ? "text-brand-700"
-      : "text-gray-600 hover:text-brand-700",
-  ].join(" ");
-
 const Navbar = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+
   const { user, isAuthenticated, logout } = useAuth();
+  const { itemCount } = useCart();
 
   const navigate = useNavigate();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-
   const closeMenus = () => {
-    setMobileOpen(false);
-    setAccountOpen(false);
+    setMobileMenuOpen(false);
+    setAccountMenuOpen(false);
   };
 
   const handleLogout = async () => {
-    if (loggingOut) return;
-
-    setLoggingOut(true);
-
     try {
       await logout();
       closeMenus();
-      navigate("/login", { replace: true });
+      navigate(ROUTES.LOGIN);
     } catch (error) {
       console.error("Logout failed:", error);
-    } finally {
-      setLoggingOut(false);
     }
   };
 
-  const dashboardPath = getDashboardPath(user?.role);
+  const getDashboardRoute = () => {
+    switch (user?.role) {
+      case "admin":
+        return ROUTES.ADMIN_DASHBOARD;
+      case "manager":
+        return ROUTES.MANAGER_DASHBOARD;
+      default:
+        return ROUTES.CUSTOMER_DASHBOARD;
+    }
+  };
+
+  const navLinkClass = ({ isActive }) =>
+    `text-sm font-medium transition-colors ${
+      isActive
+        ? "text-emerald-600"
+        : "text-gray-700 hover:text-emerald-600"
+    }`;
+
+  const navigationLinks = [
+    { label: "Home", path: ROUTES.HOME },
+    { label: "Shop", path: ROUTES.SHOP },
+  ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Logo */}
         <Link
-          to="/"
+          to={ROUTES.HOME}
           onClick={closeMenus}
-          className="flex shrink-0 items-center gap-2.5"
-          aria-label="GreenBasket home"
+          className="flex items-center gap-2"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
-            <ShoppingBasket size={25} />
-          </span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <Package size={23} />
+          </div>
 
-          <span>
-            <span className="block text-xl font-extrabold tracking-tight text-brand-900">
-              GreenBasket
-            </span>
-
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500 sm:block">
-              Fresh & Natural
-            </span>
+          <span className="text-xl font-bold tracking-tight text-gray-900">
+            Green<span className="text-emerald-600">Basket</span>
           </span>
         </Link>
 
-        {/* Desktop navigation */}
-        <nav
-          className="hidden items-center gap-8 md:flex"
-          aria-label="Main navigation"
-        >
-          <NavLink
-            to="/"
-            end
-            className={navLinkClass}
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to="/shop"
-            className={navLinkClass}
-          >
-            Shop
-          </NavLink>
-
-          {isAuthenticated && user?.role === "customer" && (
+        {/* Desktop Navigation */}
+        <nav className="hidden items-center gap-8 md:flex">
+          {navigationLinks.map((item) => (
             <NavLink
-              to="/orders"
+              key={item.path}
+              to={item.path}
               className={navLinkClass}
             >
-              My Orders
+              {item.label}
             </NavLink>
-          )}
+          ))}
         </nav>
 
-        {/* Desktop actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        {/* Desktop Actions */}
+        <div className="hidden items-center gap-4 md:flex">
           {isAuthenticated && user?.role === "customer" && (
             <Link
-              to="/cart"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl text-gray-600 transition hover:bg-brand-50 hover:text-brand-700"
-              aria-label="Shopping cart"
+              to={ROUTES.CART}
+              className="relative rounded-full p-2 text-gray-700 transition hover:bg-emerald-50 hover:text-emerald-600"
+              aria-label={`Shopping cart with ${itemCount} items`}
             >
-              <ShoppingCart size={21} />
+              <ShoppingCart size={22} />
+
+              {itemCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-xs font-semibold text-white">
+                  {itemCount > 99 ? "99+" : itemCount}
+                </span>
+              )}
             </Link>
           )}
 
-          {!isAuthenticated ? (
-            <>
-              <Link
-                to="/login"
-                className="text-sm font-semibold text-gray-700 transition hover:text-brand-700"
-              >
-                Login
-              </Link>
-
-              <Link to="/register">
-                <Button size="md">
-                  Get Started
-                </Button>
-              </Link>
-            </>
-          ) : (
+          {isAuthenticated ? (
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setAccountOpen((open) => !open)}
-                className="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 transition hover:border-brand-200 hover:bg-brand-50"
-                aria-expanded={accountOpen}
-                aria-haspopup="true"
+                onClick={() => setAccountMenuOpen((previous) => !previous)}
+                className="flex items-center gap-2 rounded-full border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-emerald-300 hover:bg-emerald-50"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-brand-800">
-                  <UserRound size={17} />
+                <User size={17} />
+                <span className="max-w-28 truncate">
+                  {user?.name || user?.fullName || "Account"}
                 </span>
-
-                <span className="max-w-28 truncate text-sm font-semibold text-gray-800">
-                  {user?.name || "My Account"}
-                </span>
-
-                <ChevronDown size={16} />
+                <ChevronDown size={15} />
               </button>
 
-              {accountOpen && (
-                <div className="absolute right-0 top-full mt-3 w-60 overflow-hidden rounded-2xl border border-gray-100 bg-white py-2 shadow-xl">
-                  <div className="border-b border-gray-100 px-4 py-3">
-                    <p className="truncate text-sm font-bold text-gray-900">
-                      {user?.name}
-                    </p>
-
-                    <p className="truncate text-xs text-gray-500">
-                      {user?.email}
-                    </p>
-                  </div>
-
+              {accountMenuOpen && (
+                <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-xl border border-gray-100 bg-white py-2 shadow-xl">
                   <Link
-                    to={dashboardPath}
+                    to={getDashboardRoute()}
                     onClick={closeMenus}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-brand-50 hover:text-brand-800"
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
                   >
                     <LayoutDashboard size={17} />
-                    {getDashboardLabel(user?.role)}
+                    Dashboard
                   </Link>
+
+                  {user?.role === "customer" && (
+                    <Link
+                      to={ROUTES.ORDERS}
+                      onClick={closeMenus}
+                      className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                    >
+                      <Package size={17} />
+                      My Orders
+                    </Link>
+                  )}
 
                   <button
                     type="button"
                     onClick={handleLogout}
-                    disabled={loggingOut}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
                   >
                     <LogOut size={17} />
-                    {loggingOut ? "Logging out..." : "Logout"}
+                    Logout
                   </button>
                 </div>
               )}
             </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Link to={ROUTES.LOGIN}>
+                <Button variant="outline" size="sm">
+                  Login
+                </Button>
+              </Link>
+
+              <Link to={ROUTES.REGISTER}>
+                <Button size="sm">Get Started</Button>
+              </Link>
+            </div>
           )}
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100 md:hidden"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Mobile Actions */}
+        <div className="flex items-center gap-3 md:hidden">
+          {isAuthenticated && user?.role === "customer" && (
+            <Link
+              to={ROUTES.CART}
+              onClick={closeMenus}
+              className="relative rounded-full p-2 text-gray-700"
+              aria-label="Shopping cart"
+            >
+              <ShoppingCart size={22} />
+
+              {itemCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-xs font-semibold text-white">
+                  {itemCount > 99 ? "99+" : itemCount}
+                </span>
+              )}
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((previous) => !previous)}
+            className="rounded-lg p-2 text-gray-700 hover:bg-gray-100"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile navigation */}
-      {mobileOpen && (
-        <div className="border-t border-gray-100 bg-white px-4 pb-5 pt-3 shadow-lg md:hidden">
-          <nav
-            className="flex flex-col gap-1"
-            aria-label="Mobile navigation"
-          >
-            <NavLink
-              to="/"
-              end
-              onClick={closeMenus}
-              className={({ isActive }) =>
-                `rounded-xl px-4 py-3 text-sm font-semibold ${
-                  isActive
-                    ? "bg-brand-50 text-brand-800"
-                    : "text-gray-700 hover:bg-gray-50"
-                }`
-              }
-            >
-              Home
-            </NavLink>
-
-            <NavLink
-              to="/shop"
-              onClick={closeMenus}
-              className={({ isActive }) =>
-                `rounded-xl px-4 py-3 text-sm font-semibold ${
-                  isActive
-                    ? "bg-brand-50 text-brand-800"
-                    : "text-gray-700 hover:bg-gray-50"
-                }`
-              }
-            >
-              Shop
-            </NavLink>
-
-            {isAuthenticated && user?.role === "customer" && (
-              <>
-                <NavLink
-                  to="/cart"
-                  onClick={closeMenus}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  <ShoppingCart size={18} />
-                  Shopping Cart
-                </NavLink>
-
-                <NavLink
-                  to="/orders"
-                  onClick={closeMenus}
-                  className="rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  My Orders
-                </NavLink>
-              </>
-            )}
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="border-t border-gray-100 bg-white px-4 py-4 shadow-lg md:hidden">
+          <nav className="flex flex-col gap-1">
+            {navigationLinks.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={closeMenus}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-3 text-sm font-medium ${
+                    isActive
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "text-gray-700 hover:bg-gray-50"
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
 
             {isAuthenticated ? (
               <>
-                <div className="my-2 border-t border-gray-100" />
-
                 <Link
-                  to={dashboardPath}
+                  to={getDashboardRoute()}
                   onClick={closeMenus}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-brand-50"
+                  className="rounded-lg px-3 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
-                  <LayoutDashboard size={18} />
-                  {getDashboardLabel(user?.role)}
+                  Dashboard
                 </Link>
+
+                {user?.role === "customer" && (
+                  <>
+                    <Link
+                      to={ROUTES.CART}
+                      onClick={closeMenus}
+                      className="rounded-lg px-3 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      My Cart ({itemCount})
+                    </Link>
+
+                    <Link
+                      to={ROUTES.ORDERS}
+                      onClick={closeMenus}
+                      className="rounded-lg px-3 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      My Orders
+                    </Link>
+                  </>
+                )}
 
                 <button
                   type="button"
                   onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50"
+                  className="rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
                 >
-                  <LogOut size={18} />
-                  {loggingOut ? "Logging out..." : "Logout"}
+                  Logout
                 </button>
               </>
             ) : (
-              <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="mt-3 flex gap-3">
                 <Link
-                  to="/login"
+                  to={ROUTES.LOGIN}
                   onClick={closeMenus}
-                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700"
+                  className="flex-1"
                 >
-                  <LogIn size={17} />
-                  Login
+                  <Button variant="outline" block>
+                    Login
+                  </Button>
                 </Link>
 
                 <Link
-                  to="/register"
+                  to={ROUTES.REGISTER}
                   onClick={closeMenus}
-                  className="flex min-h-11 items-center justify-center rounded-xl bg-brand-700 text-sm font-semibold text-white"
+                  className="flex-1"
                 >
-                  Register
+                  <Button block>Register</Button>
                 </Link>
               </div>
             )}
           </nav>
-
-          <div className="mt-5 flex items-center gap-2 rounded-xl bg-brand-50 p-3 text-xs font-medium text-brand-800">
-            <Leaf size={16} />
-            Fresh groceries, delivered to your doorstep.
-          </div>
         </div>
       )}
     </header>

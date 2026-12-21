@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import GuestRoute from "../components/routing/GuestRoute";
 import ProtectedRoute from "../components/routing/ProtectedRoute";
 import ShopPage from "../pages/shop/ShopPage";
+import ProductDetailsPage from "../pages/products/ProductDetailsPage";
 
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
@@ -46,15 +47,20 @@ const AppRoutes = () => {
           element={<ShopPage />}
         />
 
+       
+
         <Route
           path={ROUTES.SHOP}
           element={<ShopPage />}
         />
 
-        <Route
-          path={ROUTES.PRODUCT_DETAILS}
-          element={<ProductDetailsPage />}
-        />
+        {/* Product Details - Login Required */}
+<Route element={<ProtectedRoute />}>
+  <Route
+    path={ROUTES.PRODUCT_DETAILS}
+    element={<ProductDetailsPage />}
+  />
+</Route>
 
         <Route
           path={ROUTES.PAYMENT_SUCCESS}

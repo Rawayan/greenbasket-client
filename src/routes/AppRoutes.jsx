@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import GuestRoute from "../components/routing/GuestRoute";
@@ -22,7 +23,6 @@ import PaymentCancelPage from "../pages/payment/PaymentCancelPage";
 
 import {
   HomePage,
-  ManagerDashboardPage,
   CustomerDashboardPage,
   OrdersPage,
   UnauthorizedPage,
@@ -41,6 +41,13 @@ import {
   AdminPaymentsPage,
 } from "../pages/admin/AdminManagementPages";
 
+import ManagerDashboardLayout from "../pages/manager/ManagerDashboardLayout";
+import ManagerOverviewPage from "../pages/manager/ManagerOverviewPage";
+import ManagerStorePage from "../pages/manager/ManagerStorePage";
+import ManagerProductsPage from "../pages/manager/ManagerProductsPage";
+import ManagerOrdersPage from "../pages/manager/ManagerOrdersPage";
+import ManagerProfilePage from "../pages/manager/ManagerProfilePage";
+
 import { ROUTES } from "../components/routing/routePaths";
 
 const AppRoutes = () => {
@@ -57,7 +64,6 @@ const AppRoutes = () => {
           element={<ShopPage />}
         />
 
-        {/* Product Details */}
         <Route element={<ProtectedRoute />}>
           <Route
             path={ROUTES.PRODUCT_DETAILS}
@@ -107,7 +113,7 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Admin Dashboard and nested management pages */}
+        {/* Admin Dashboard */}
         <Route
           path="/admin"
           element={
@@ -152,7 +158,7 @@ const AppRoutes = () => {
           </Route>
         </Route>
 
-        {/* Store Manager Routes */}
+        {/* Store Manager Dashboard */}
         <Route
           element={
             <ProtectedRoute allowedRoles={["manager"]} />
@@ -160,8 +166,40 @@ const AppRoutes = () => {
         >
           <Route
             path={ROUTES.MANAGER}
-            element={<ManagerDashboardPage />}
-          />
+            element={<ManagerDashboardLayout />}
+          >
+            <Route
+              index
+              element={<ManagerOverviewPage />}
+            />
+
+            <Route
+              path="store"
+              element={<ManagerStorePage />}
+            />
+
+            <Route
+              path="products"
+              element={<ManagerProductsPage />}
+            />
+
+            <Route
+              path="inventory"
+              element={
+                <ManagerProductsPage inventoryOnly />
+              }
+            />
+
+            <Route
+              path="orders"
+              element={<ManagerOrdersPage />}
+            />
+
+            <Route
+              path="profile"
+              element={<ManagerProfilePage />}
+            />
+          </Route>
         </Route>
 
         <Route element={<ProtectedRoute />}>

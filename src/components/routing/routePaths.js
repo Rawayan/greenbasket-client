@@ -1,3 +1,4 @@
+
 export const ROUTES = {
   HOME: "/",
 
@@ -16,10 +17,17 @@ export const ROUTES = {
   PAYMENT_CANCEL: "/payment/cancel",
 
   ADMIN: "/admin",
-  MANAGER: "/manager",
-  ACCOUNT: "/account",
 
+  MANAGER: "/manager",
+  MANAGER_STORE: "/manager/store",
+  MANAGER_PRODUCTS: "/manager/products",
+  MANAGER_INVENTORY: "/manager/inventory",
+  MANAGER_ORDERS: "/manager/orders",
+  MANAGER_PROFILE: "/manager/profile",
+
+  ACCOUNT: "/account",
   ORDERS: "/orders",
+
   UNAUTHORIZED: "/unauthorized",
   NOT_FOUND: "*",
 };

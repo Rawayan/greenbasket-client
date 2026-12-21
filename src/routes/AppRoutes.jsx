@@ -23,12 +23,11 @@ import PaymentCancelPage from "../pages/payment/PaymentCancelPage";
 
 import {
   HomePage,
-  CustomerDashboardPage,
-  OrdersPage,
   UnauthorizedPage,
   NotFoundPage,
 } from "../pages/RoutePlaceholders";
 
+// Admin Dashboard
 import AdminDashboardLayout from "../pages/admin/AdminDashboardLayout";
 import AdminOverviewPage from "../pages/admin/AdminOverviewPage";
 
@@ -41,12 +40,18 @@ import {
   AdminPaymentsPage,
 } from "../pages/admin/AdminManagementPages";
 
+// Store Manager Dashboard
 import ManagerDashboardLayout from "../pages/manager/ManagerDashboardLayout";
 import ManagerOverviewPage from "../pages/manager/ManagerOverviewPage";
 import ManagerStorePage from "../pages/manager/ManagerStorePage";
 import ManagerProductsPage from "../pages/manager/ManagerProductsPage";
 import ManagerOrdersPage from "../pages/manager/ManagerOrdersPage";
 import ManagerProfilePage from "../pages/manager/ManagerProfilePage";
+
+// Customer Dashboard
+import CustomerDashboardPage from "../pages/customer/CustomerDashboardPage";
+import CustomerProfilePage from "../pages/customer/CustomerProfilePage";
+import CustomerOrdersPage from "../pages/customer/CustomerOrdersPage";
 
 import { ROUTES } from "../components/routing/routePaths";
 
@@ -64,6 +69,7 @@ const AppRoutes = () => {
           element={<ShopPage />}
         />
 
+        {/* Product Details */}
         <Route element={<ProtectedRoute />}>
           <Route
             path={ROUTES.PRODUCT_DETAILS}
@@ -98,8 +104,13 @@ const AppRoutes = () => {
           />
 
           <Route
+            path={ROUTES.ACCOUNT_PROFILE}
+            element={<CustomerProfilePage />}
+          />
+
+          <Route
             path={ROUTES.ORDERS}
-            element={<OrdersPage />}
+            element={<CustomerOrdersPage />}
           />
 
           <Route

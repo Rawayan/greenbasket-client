@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import GuestRoute from "../components/routing/GuestRoute";
 import ProtectedRoute from "../components/routing/ProtectedRoute";
+import ShopPage from "../pages/shop/ShopPage";
 
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
@@ -38,6 +39,11 @@ const AppRoutes = () => {
         <Route
           path={ROUTES.HOME}
           element={<HomePage />}
+        />
+
+        <Route
+          path={ROUTES.SHOP}
+          element={<ShopPage />}
         />
 
         <Route

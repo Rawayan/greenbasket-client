@@ -6,6 +6,11 @@ import ProtectedRoute from "../components/routing/ProtectedRoute";
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 
+import LoginPage from "../pages/auth/LoginPage";
+import RegisterPage from "../pages/auth/RegisterPage";
+import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
+
 import {
   HomePage,
   ShopPage,
@@ -18,11 +23,8 @@ import {
   ManagerDashboardPage,
   CustomerDashboardPage,
   OrdersPage,
-  ForgotPasswordPage,
-  ResetPasswordPage,
   UnauthorizedPage,
   NotFoundPage,
-  RoutePlaceholder,
 } from "../pages/RoutePlaceholders";
 
 import { ROUTES } from "./routePaths";
@@ -32,7 +34,6 @@ const AppRoutes = () => {
     <Routes>
       {/* Main website layout */}
       <Route element={<MainLayout />}>
-        {/* Public pages */}
         <Route
           path={ROUTES.HOME}
           element={<HomePage />}
@@ -58,7 +59,7 @@ const AppRoutes = () => {
           element={<PaymentCancelPage />}
         />
 
-        {/* Customer-only pages */}
+        {/* Customer routes */}
         <Route
           element={
             <ProtectedRoute allowedRoles={["customer"]} />
@@ -85,44 +86,55 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Unauthorized page */}
+        {/* Admin routes */}
         <Route
-          element={<ProtectedRoute />}
+          element={
+            <ProtectedRoute allowedRoles={["admin"]} />
+          }
         >
+          <Route
+            path={ROUTES.ADMIN}
+            element={<AdminDashboardPage />}
+          />
+        </Route>
+
+        {/* Manager routes */}
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={["manager"]} />
+          }
+        >
+          <Route
+            path={ROUTES.MANAGER}
+            element={<ManagerDashboardPage />}
+          />
+        </Route>
+
+        {/* Authenticated shared routes */}
+        <Route element={<ProtectedRoute />}>
           <Route
             path={ROUTES.UNAUTHORIZED}
             element={<UnauthorizedPage />}
           />
         </Route>
 
-        {/* Not found */}
         <Route
           path={ROUTES.NOT_FOUND}
           element={<NotFoundPage />}
         />
       </Route>
 
-      {/* Authentication pages use AuthLayout */}
+      {/* Authentication layout */}
       <Route element={<AuthLayout />}>
         <Route element={<GuestRoute />}>
           <Route
             path={ROUTES.LOGIN}
-            element={
-              <RoutePlaceholder
-                title="Welcome Back"
-                description="Sign in to your GreenBasket account."
-              />
-            }
+            element={<LoginPage />}
           />
 
           <Route
             path={ROUTES.REGISTER}
-            element={
-              <RoutePlaceholder
-                title="Create Account"
-                description="Join GreenBasket and start shopping."
-              />
-            }
+            element={<RegisterPage />}
           />
 
           <Route
@@ -135,30 +147,6 @@ const AppRoutes = () => {
             element={<ResetPasswordPage />}
           />
         </Route>
-      </Route>
-
-      {/* Admin dashboard route */}
-      <Route
-        element={
-          <ProtectedRoute allowedRoles={["admin"]} />
-        }
-      >
-        <Route
-          path={ROUTES.ADMIN}
-          element={<AdminDashboardPage />}
-        />
-      </Route>
-
-      {/* Store Manager dashboard route */}
-      <Route
-        element={
-          <ProtectedRoute allowedRoles={["manager"]} />
-        }
-      >
-        <Route
-          path={ROUTES.MANAGER}
-          element={<ManagerDashboardPage />}
-        />
       </Route>
     </Routes>
   );

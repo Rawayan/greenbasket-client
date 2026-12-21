@@ -1,0 +1,256 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import toast from "react-hot-toast";
+import { ArrowRight, UserPlus } from "lucide-react";
+
+import { useAuth } from "../../context/AuthContext";
+import AuthField from "../../components/auth/AuthField";
+import AuthHeading from "../../components/auth/AuthHeading";
+import Button from "../../components/ui/Button";
+
+const passwordSchema = z
+  .string()
+  .min(8, "Password must contain at least 8 characters.")
+  .max(72, "Password is too long.")
+  .regex(/[a-z]/, "Include at least one lowercase letter.")
+  .regex(/[A-Z]/, "Include at least one uppercase letter.")
+  .regex(/[0-9]/, "Include at least one number.");
+
+const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must contain at least 2 characters.")
+      .max(80, "Name cannot exceed 80 characters."),
+
+    email: z
+      .string()
+      .trim()
+      .email("Enter a valid email address.")
+      .max(254),
+
+    phone: z
+      .string()
+      .trim()
+      .max(25, "Phone number is too long.")
+      .optional()
+      .default(""),
+
+    password: passwordSchema,
+
+    confirmPassword: z
+      .string()
+      .min(1, "Please confirm your password."),
+
+    role: z.enum(["customer", "manager"]),
+  })
+  .refine(
+    (values) => values.password === values.confirmPassword,
+    {
+      message: "Passwords do not match.",
+      path: ["confirmPassword"],
+    }
+  );
+
+const RegisterPage = () => {
+  const { register: registerUser } = useAuth();
+
+  const navigate = useNavigate();
+
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+      role: "customer",
+    },
+  });
+
+  const selectedRole = watch("role");
+
+  const onSubmit = async (values) => {
+    setSubmitting(true);
+
+    try {
+      const payload = {
+        name: values.name.trim(),
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+        phone: values.phone.trim(),
+        photoURL: "",
+        role: values.role,
+      };
+
+      const result = await registerUser(payload);
+
+      if (values.role === "manager") {
+        toast.success(
+          "Registration submitted. Please wait for Admin approval."
+        );
+
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      if (result?.data?.accessToken) {
+        toast.success("Your GreenBasket account is ready!");
+        navigate("/account", { replace: true });
+      } else {
+        toast.success(
+          result?.message || "Registration successful. Please sign in."
+        );
+
+        navigate("/login", { replace: true });
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Registration failed. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div>
+      <AuthHeading
+        title="Create your account"
+        description="Join GreenBasket and make grocery shopping easier."
+      />
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-4"
+      >
+        <AuthField
+          label="Full Name"
+          name="name"
+          placeholder="Enter your full name"
+          autoComplete="name"
+          register={register}
+          error={errors.name}
+          disabled={submitting}
+        />
+
+        <AuthField
+          label="Email Address"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          register={register}
+          error={errors.email}
+          disabled={submitting}
+        />
+
+        <AuthField
+          label="Phone Number (Optional)"
+          name="phone"
+          type="tel"
+          placeholder="+8801XXXXXXXXX"
+          autoComplete="tel"
+          register={register}
+          error={errors.phone}
+          disabled={submitting}
+        />
+
+        <AuthField
+          label="Password"
+          name="password"
+          type="password"
+          placeholder="At least 8 characters"
+          autoComplete="new-password"
+          register={register}
+          error={errors.password}
+          disabled={submitting}
+        />
+
+        <AuthField
+          label="Confirm Password"
+          name="confirmPassword"
+          type="password"
+          placeholder="Re-enter your password"
+          autoComplete="new-password"
+          register={register}
+          error={errors.confirmPassword}
+          disabled={submitting}
+        />
+
+        <div>
+          <label
+            htmlFor="role"
+            className="mb-2 block text-sm font-semibold text-gray-700"
+          >
+            Account Type
+          </label>
+
+          <select
+            id="role"
+            {...register("role")}
+            disabled={submitting}
+            className="min-h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-800 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-gray-100"
+          >
+            <option value="customer">
+              Customer — Shop groceries
+            </option>
+
+            <option value="manager">
+              Store Manager — Manage a store
+            </option>
+          </select>
+
+          {errors.role && (
+            <p className="mt-1.5 text-xs text-red-600">
+              {errors.role.message}
+            </p>
+          )}
+
+          {selectedRole === "manager" && (
+            <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+              Store Manager accounts require Admin approval
+              before login is enabled.
+            </p>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          fullWidth
+          size="lg"
+          loading={submitting}
+          rightIcon={UserPlus}
+        >
+          Create Account
+        </Button>
+      </form>
+
+      <p className="mt-7 text-center text-sm text-gray-600">
+        Already have an account?{" "}
+        <Link
+          to="/login"
+          className="font-bold text-brand-700 hover:text-brand-900"
+        >
+          Sign in
+        </Link>
+      </p>
+    </div>
+  );
+};
+
+export default RegisterPage;

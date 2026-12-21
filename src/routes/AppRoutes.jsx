@@ -6,13 +6,14 @@ import ProtectedRoute from "../components/routing/ProtectedRoute";
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 
+import HomePage from "../pages/home/HomePage";
+
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
 
 import {
-  HomePage,
   ShopPage,
   ProductDetailsPage,
   CartPage,

@@ -3,7 +3,7 @@ import api from "./api";
 
 export const orderService = {
   async checkout(shippingAddress, notes = "") {
-    const response = await api.post("/orders/", {
+    const response = await api.post("/orders", {
       shippingAddress,
       notes,
     });

@@ -207,7 +207,7 @@ const CustomerOrdersPage = () => {
                     </p>
 
                     <p className="mt-2 text-sm text-gray-600">
-                      {order.items?.length || 0} item(s)
+                      {order.items?.[0]?.store?.name || "Store"} • {order.items?.length || 0} item(s)
                     </p>
                   </div>
 
@@ -310,7 +310,10 @@ const CustomerOrdersPage = () => {
                                 SKU: {item.sku || "—"}
                               </p>
                               <p className="mt-1 text-xs text-gray-500">
-                                {item.quantity} × {currency(item.unitPrice)}
+                                Store: {item.store?.name || "GreenBasket Store"}
+                              </p>
+                              <p className="mt-1 text-xs text-gray-500">
+                                {item.quantity} x {currency(item.unitPrice)}
                               </p>
                             </div>
 

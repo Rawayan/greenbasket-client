@@ -12,7 +12,7 @@ export const getCategories = async () => {
 };
 
 export const getStores = async () => {
-  const response = await api.get("/stores");
+  const response = await api.get("/stores/public");
   return response.data;
 };
 

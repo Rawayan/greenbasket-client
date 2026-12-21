@@ -9,15 +9,15 @@ import { ArrowRight, UserPlus } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 import Button from "../../components/ui/Button";
 
 const passwordSchema = z
   .string()
-  .min(8, "Password must contain at least 8 characters.")
+  .min(6, "Password must be at least 6 characters long.")
   .max(72, "Password is too long.")
-  .regex(/[a-z]/, "Include at least one lowercase letter.")
-  .regex(/[A-Z]/, "Include at least one uppercase letter.")
-  .regex(/[0-9]/, "Include at least one number.");
+  .regex(/[a-z]/, "Password must contain at least one lowercase letter.")
+  .regex(/[A-Z]/, "Password must contain at least one uppercase letter.");
 
 const registerSchema = z
   .object({
@@ -32,6 +32,12 @@ const registerSchema = z
       .trim()
       .email("Enter a valid email address.")
       .max(254),
+
+    photoURL: z
+      .string()
+      .trim()
+      .url("Enter a valid photo URL.")
+      .max(500, "Photo URL is too long."),
 
     phone: z
       .string()
@@ -48,16 +54,13 @@ const registerSchema = z
 
     role: z.enum(["customer", "manager"]),
   })
-  .refine(
-    (values) => values.password === values.confirmPassword,
-    {
-      message: "Passwords do not match.",
-      path: ["confirmPassword"],
-    }
-  );
+  .refine((values) => values.password === values.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
 
 const RegisterPage = () => {
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, googleLogin } = useAuth();
 
   const navigate = useNavigate();
 
@@ -73,6 +76,7 @@ const RegisterPage = () => {
     defaultValues: {
       name: "",
       email: "",
+      photoURL: "",
       phone: "",
       password: "",
       confirmPassword: "",
@@ -91,37 +95,38 @@ const RegisterPage = () => {
         email: values.email.trim().toLowerCase(),
         password: values.password,
         phone: values.phone.trim(),
-        photoURL: "",
+        photoURL: values.photoURL.trim(),
         role: values.role,
       };
 
       const result = await registerUser(payload);
 
       if (values.role === "manager") {
-        toast.success(
-          "Registration submitted. Please wait for Admin approval."
-        );
-
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      if (result?.data?.accessToken) {
-        toast.success("Your GreenBasket account is ready!");
-        navigate("/account", { replace: true });
+        toast.success("Registration submitted. Please wait for Admin approval, then log in.");
       } else {
-        toast.success(
-          result?.message || "Registration successful. Please sign in."
-        );
-
-        navigate("/login", { replace: true });
+        toast.success(result?.message || "Registration successful. Please sign in.");
       }
+
+      navigate("/login", { replace: true });
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
           error.message ||
           "Registration failed. Please try again."
       );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credential) => {
+    setSubmitting(true);
+    try {
+      const user = await googleLogin(credential);
+      toast.success("Google sign-in successful!");
+      navigate(user?.role === "admin" ? "/admin" : user?.role === "manager" ? "/manager" : "/account", { replace: true });
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Google sign-in failed.");
     } finally {
       setSubmitting(false);
     }
@@ -160,6 +165,17 @@ const RegisterPage = () => {
         />
 
         <AuthField
+          label="Photo URL"
+          name="photoURL"
+          type="url"
+          placeholder="https://example.com/photo.jpg"
+          autoComplete="photo"
+          register={register}
+          error={errors.photoURL}
+          disabled={submitting}
+        />
+
+        <AuthField
           label="Phone Number (Optional)"
           name="phone"
           type="tel"
@@ -174,7 +190,7 @@ const RegisterPage = () => {
           label="Password"
           name="password"
           type="password"
-          placeholder="At least 8 characters"
+          placeholder="At least 6 characters"
           autoComplete="new-password"
           register={register}
           error={errors.password}
@@ -240,12 +256,21 @@ const RegisterPage = () => {
         </Button>
       </form>
 
+      <div className="my-6 flex items-center gap-4">
+        <div className="h-px flex-1 bg-gray-200" />
+        <span className="text-xs font-medium text-gray-400">OR CONTINUE WITH</span>
+        <div className="h-px flex-1 bg-gray-200" />
+      </div>
+
+      <GoogleSignInButton
+        onSuccess={handleGoogleSuccess}
+        onError={() => toast.error("Google sign-in failed.")}
+        disabled={submitting}
+      />
+
       <p className="mt-7 text-center text-sm text-gray-600">
         Already have an account?{" "}
-        <Link
-          to="/login"
-          className="font-bold text-brand-700 hover:text-brand-900"
-        >
+        <Link to="/login" className="font-bold text-brand-700 hover:text-brand-900">
           Sign in
         </Link>
       </p>

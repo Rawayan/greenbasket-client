@@ -113,6 +113,12 @@ const Navbar = () => {
             </NavLink>
           ))}
 
+          {isAuthenticated && user?.role && (
+            <NavLink to={getDashboardRoute()} className={navLinkClass}>
+              Dashboard
+            </NavLink>
+          )}
+
           {isAuthenticated && user?.role === "customer" && (
             <NavLink
               to={ROUTES.ASSISTANT}
@@ -127,7 +133,7 @@ const Navbar = () => {
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
-          {isAuthenticated && user?.role === "customer" && (
+          {(!isAuthenticated || user?.role === "customer") && (
             <CartIcon />
           )}
 
@@ -211,7 +217,7 @@ const Navbar = () => {
         </div>
 
         <div className="flex items-center gap-3 md:hidden">
-          {isAuthenticated && user?.role === "customer" && (
+          {(!isAuthenticated || user?.role === "customer") && (
             <CartIcon />
           )}
 

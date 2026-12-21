@@ -106,9 +106,11 @@ const ProductCard = ({ product }) => {
 
         {product.store?.name && (
           <p className="mt-1 truncate text-xs text-gray-500">
-            Sold by {product.store.name}
+            Store: {product.store.name}
           </p>
         )}
+
+        <p className="mt-1 text-xs text-gray-500">Unit: {product.unit || "piece"}</p>
 
         <div className="mt-3 flex items-center gap-2">
           <span className="text-lg font-extrabold text-brand-800">
@@ -125,14 +127,17 @@ const ProductCard = ({ product }) => {
         {product.rating && (
           <div className="mt-2 flex items-center gap-1 text-xs text-amber-500">
             <Star size={14} fill="currentColor" />
-
-            <span className="font-semibold">
-              {Number(product.rating).toFixed(1)}
-            </span>
+            <span className="font-semibold">{Number(product.rating).toFixed(1)}</span>
           </div>
         )}
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+          <Link
+            to={`/products/${product._id}`}
+            className="inline-flex items-center justify-center rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-brand-300 hover:text-brand-700"
+          >
+            View Details
+          </Link>
           <Button
             fullWidth
             size="md"

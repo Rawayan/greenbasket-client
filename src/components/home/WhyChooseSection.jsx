@@ -1,7 +1,5 @@
 import {
   BadgeCheck,
-  Clock3,
-  HeartHandshake,
   ShieldCheck,
   Truck,
   Wallet,
@@ -12,39 +10,27 @@ import { motion } from "motion/react";
 const benefits = [
   {
     icon: BadgeCheck,
-    title: "Quality Products",
+    title: "Fresh and Quality Products",
     description:
-      "Discover carefully selected grocery products from trusted stores.",
-  },
-  {
-    icon: Truck,
-    title: "Convenient Delivery",
-    description:
-      "Get your everyday essentials delivered to your doorstep.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Trusted Shopping",
-    description:
-      "Shop confidently with a secure and reliable shopping experience.",
+      "Shop fresh groceries and quality essentials from trusted local stores.",
   },
   {
     icon: Wallet,
-    title: "Great Value",
+    title: "Affordable Prices",
     description:
-      "Explore competitive prices and special offers on selected items.",
+      "Get competitive prices and value-packed deals on everyday items.",
   },
   {
-    icon: Clock3,
-    title: "Save Your Time",
+    icon: Truck,
+    title: "Fast Home Delivery",
     description:
-      "Order your groceries online instead of spending time in stores.",
+      "Receive your groceries quickly and conveniently at your doorstep.",
   },
   {
-    icon: HeartHandshake,
-    title: "Customer Focused",
+    icon: ShieldCheck,
+    title: "Secure Payment System",
     description:
-      "We aim to make every grocery shopping experience simple and helpful.",
+      "Pay with confidence through a safe and reliable checkout experience.",
   },
 ];
 

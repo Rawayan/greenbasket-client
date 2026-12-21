@@ -22,10 +22,11 @@ import PaymentSuccessPage from "../pages/payment/PaymentSuccessPage";
 import PaymentCancelPage from "../pages/payment/PaymentCancelPage";
 
 import {
-  HomePage,
   UnauthorizedPage,
   NotFoundPage,
 } from "../pages/RoutePlaceholders";
+
+import HomePage from "../pages/home/HomePage";
 
 import AdminDashboardLayout from "../pages/admin/AdminDashboardLayout";
 import AdminOverviewPage from "../pages/admin/AdminOverviewPage";

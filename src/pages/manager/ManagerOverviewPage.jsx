@@ -9,6 +9,7 @@ import {
   Wallet,
   ArrowRight,
   RefreshCw,
+  Store,
 } from "lucide-react";
 import toast from "react-hot-toast";
 

@@ -57,9 +57,11 @@ const CartItem = ({
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="font-bold text-gray-900">
-          {name}
-        </h3>
+        <h3 className="font-bold text-gray-900">{name}</h3>
+
+        <p className="mt-1 text-sm text-gray-500">
+          Store: {product.store?.name || item.store?.name || item.storeName || "GreenBasket Store"}
+        </p>
 
         <p className="mt-1 text-sm text-gray-500">
           {formatPrice(price)}

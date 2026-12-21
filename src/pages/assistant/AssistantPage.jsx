@@ -191,7 +191,7 @@ const AssistantPage = () => {
     toast.success("Conversation cleared.");
   };
 
-  const usePrompt = (prompt) => {
+  const applyPrompt = (prompt) => {
     setDraft(prompt);
   };
 
@@ -442,7 +442,7 @@ const AssistantPage = () => {
 
               <button
                 type="button"
-                onClick={() => usePrompt(activeMode?.prompt || "")}
+                onClick={() => applyPrompt(activeMode?.prompt || "")}
                 disabled={loading}
                 className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-brand-300 hover:text-brand-700"
               >
@@ -451,7 +451,7 @@ const AssistantPage = () => {
 
               <button
                 type="button"
-                onClick={() => usePrompt("Suggest affordable healthy groceries.")}
+                onClick={() => applyPrompt("Suggest affordable healthy groceries.")}
                 disabled={loading}
                 className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-brand-300 hover:text-brand-700"
               >

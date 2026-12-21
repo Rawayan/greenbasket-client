@@ -15,21 +15,28 @@ import { managerService } from "../../services/manager.service";
 import { LoadingSpinner } from "../../components/ui";
 import Button from "../../components/ui/Button";
 
-const nextStatus = {
-  pending: "confirmed",
-  confirmed: "processing",
-  processing: "shipped",
-  shipped: "delivered",
-};
+const statusOptions = [
+  "pending",
+  "confirmed",
+  "processing",
+  "ready_for_delivery",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+];
 
 const statusStyles = {
   pending: "bg-amber-50 text-amber-700",
   confirmed: "bg-blue-50 text-blue-700",
   processing: "bg-indigo-50 text-indigo-700",
+  ready_for_delivery: "bg-cyan-50 text-cyan-700",
+  out_for_delivery: "bg-purple-50 text-purple-700",
   shipped: "bg-purple-50 text-purple-700",
   delivered: "bg-green-50 text-green-700",
   cancelled: "bg-red-50 text-red-700",
 };
+
+const statusLabel = (status) => (status || "").replaceAll("_", " ");
 
 const currency = (value) =>
   `৳${Number(value || 0).toLocaleString("en-BD", {
@@ -79,13 +86,11 @@ const ManagerOrdersPage = () => {
     loadOrders(page);
   }, [page, statusFilter]);
 
-  const handleStatusUpdate = async (order) => {
-    const targetStatus = nextStatus[order.status];
-
-    if (!targetStatus) return;
+  const handleStatusUpdate = async (order, targetStatus) => {
+    if (!targetStatus || targetStatus === order.status) return;
 
     const confirmed = window.confirm(
-      `Move order ${order.orderNumber} from ${order.status} to ${targetStatus}?`
+      `Change order ${order.orderNumber} status from ${statusLabel(order.status)} to ${statusLabel(targetStatus)}?`
     );
 
     if (!confirmed) return;
@@ -93,18 +98,11 @@ const ManagerOrdersPage = () => {
     setUpdatingOrderId(order._id);
 
     try {
-      await managerService.updateOrderStatus(
-        order._id,
-        targetStatus
-      );
-
-      toast.success(`Order updated to ${targetStatus}.`);
+      await managerService.updateOrderStatus(order._id, targetStatus);
+      toast.success(`Order updated to ${statusLabel(targetStatus)}.`);
       await loadOrders(page);
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Could not update order status."
-      );
+      toast.error(error.response?.data?.message || "Could not update order status.");
     } finally {
       setUpdatingOrderId(null);
     }
@@ -160,12 +158,9 @@ const ManagerOrdersPage = () => {
           className="min-w-48 rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
         >
           <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="processing">Processing</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
-          <option value="cancelled">Cancelled</option>
+          {statusOptions.map((status) => (
+            <option key={status} value={status}>{statusLabel(status)}</option>
+          ))}
         </select>
       </div>
 
@@ -215,7 +210,7 @@ const ManagerOrdersPage = () => {
                         "bg-gray-100 text-gray-600"
                       }`}
                     >
-                      {order.status}
+                      {statusLabel(order.status)}
                     </span>
 
                     <span
@@ -330,21 +325,26 @@ const ManagerOrdersPage = () => {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 bg-white px-5 py-4">
                   <p className="text-xs text-gray-500">
-                    {targetStatus
-                      ? `Next step: ${targetStatus}`
-                      : "No further manager status action available."}
+                    Update status: pending / confirmed / processing / ready for delivery / out for delivery / delivered / cancelled
                   </p>
 
-                  {targetStatus && (
-                    <Button
-                      size="sm"
-                      loading={updatingOrderId === order._id}
-                      disabled={Boolean(updatingOrderId)}
-                      onClick={() => handleStatusUpdate(order)}
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={order.status}
+                      disabled={updatingOrderId === order._id}
+                      onChange={(e) => handleStatusUpdate(order, e.target.value)}
+                      className="rounded-xl border border-gray-200 px-3 py-2 text-sm capitalize outline-none focus:border-brand-500"
                     >
-                      Mark as {targetStatus}
-                    </Button>
-                  )}
+                      {statusOptions.map((status) => (
+                        <option key={status} value={status} disabled={status === "pending" && order.status !== "pending"}>
+                          {statusLabel(status)}
+                        </option>
+                      ))}
+                    </select>
+                    {updatingOrderId === order._id && (
+                      <span className="text-xs text-gray-500">Updating...</span>
+                    )}
+                  </div>
                 </div>
               </article>
             );

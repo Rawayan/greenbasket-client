@@ -2,24 +2,23 @@ import { Routes, Route } from "react-router-dom";
 
 import GuestRoute from "../components/routing/GuestRoute";
 import ProtectedRoute from "../components/routing/ProtectedRoute";
-import ShopPage from "../pages/shop/ShopPage";
-import ProductDetailsPage from "../pages/products/ProductDetailsPage";
 
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
-
-import HomePage from "../pages/home/HomePage";
 
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
 
+import ShopPage from "../pages/shop/ShopPage";
+import ProductDetailsPage from "../pages/products/ProductDetailsPage";
+import CartPage from "../pages/cart/CartPage";
+import CheckoutPage from "../pages/checkout/CheckoutPage";
+import OrderPlacedPage from "../pages/checkout/OrderPlacedPage";
+
 import {
-  ShopPage,
-  ProductDetailsPage,
-  CartPage,
-  CheckoutPage,
+  HomePage,
   PaymentSuccessPage,
   PaymentCancelPage,
   AdminDashboardPage,
@@ -35,7 +34,6 @@ import { ROUTES } from "./routePaths";
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Main website layout */}
       <Route element={<MainLayout />}>
         <Route
           path={ROUTES.HOME}
@@ -47,30 +45,13 @@ const AppRoutes = () => {
           element={<ShopPage />}
         />
 
-       
-
-        <Route
-          path={ROUTES.SHOP}
-          element={<ShopPage />}
-        />
-
-        {/* Product Details - Login Required */}
-<Route element={<ProtectedRoute />}>
-  <Route
-    path={ROUTES.PRODUCT_DETAILS}
-    element={<ProductDetailsPage />}
-  />
-</Route>
-
-        <Route
-          path={ROUTES.PAYMENT_SUCCESS}
-          element={<PaymentSuccessPage />}
-        />
-
-        <Route
-          path={ROUTES.PAYMENT_CANCEL}
-          element={<PaymentCancelPage />}
-        />
+        {/* Product details require authentication */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path={ROUTES.PRODUCT_DETAILS}
+            element={<ProductDetailsPage />}
+          />
+        </Route>
 
         {/* Customer routes */}
         <Route
@@ -79,13 +60,18 @@ const AppRoutes = () => {
           }
         >
           <Route
-            path={ROUTES.CART}
+            path="/cart"
             element={<CartPage />}
           />
 
           <Route
-            path={ROUTES.CHECKOUT}
+            path="/checkout"
             element={<CheckoutPage />}
+          />
+
+          <Route
+            path="/order-placed"
+            element={<OrderPlacedPage />}
           />
 
           <Route
@@ -96,6 +82,16 @@ const AppRoutes = () => {
           <Route
             path={ROUTES.ORDERS}
             element={<OrdersPage />}
+          />
+
+          <Route
+            path={ROUTES.PAYMENT_SUCCESS}
+            element={<PaymentSuccessPage />}
+          />
+
+          <Route
+            path={ROUTES.PAYMENT_CANCEL}
+            element={<PaymentCancelPage />}
           />
         </Route>
 
@@ -123,7 +119,6 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Authenticated shared routes */}
         <Route element={<ProtectedRoute />}>
           <Route
             path={ROUTES.UNAUTHORIZED}
@@ -137,7 +132,7 @@ const AppRoutes = () => {
         />
       </Route>
 
-      {/* Authentication layout */}
+      {/* Guest authentication routes */}
       <Route element={<AuthLayout />}>
         <Route element={<GuestRoute />}>
           <Route

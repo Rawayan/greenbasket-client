@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import GuestRoute from "../components/routing/GuestRoute";
@@ -17,10 +18,11 @@ import CartPage from "../pages/cart/CartPage";
 import CheckoutPage from "../pages/checkout/CheckoutPage";
 import OrderPlacedPage from "../pages/checkout/OrderPlacedPage";
 
+import PaymentSuccessPage from "../pages/payment/PaymentSuccessPage";
+import PaymentCancelPage from "../pages/payment/PaymentCancelPage";
+
 import {
   HomePage,
-  PaymentSuccessPage,
-  PaymentCancelPage,
   AdminDashboardPage,
   ManagerDashboardPage,
   CustomerDashboardPage,
@@ -29,7 +31,7 @@ import {
   NotFoundPage,
 } from "../pages/RoutePlaceholders";
 
-import { ROUTES } from "./routePaths";
+import { ROUTES } from "../components/routing/routePaths";
 
 const AppRoutes = () => {
   return (
@@ -45,7 +47,7 @@ const AppRoutes = () => {
           element={<ShopPage />}
         />
 
-        {/* Product details require authentication */}
+        {/* Product Details */}
         <Route element={<ProtectedRoute />}>
           <Route
             path={ROUTES.PRODUCT_DETAILS}
@@ -53,19 +55,19 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Customer routes */}
+        {/* Customer Routes */}
         <Route
           element={
             <ProtectedRoute allowedRoles={["customer"]} />
           }
         >
           <Route
-            path="/cart"
+            path={ROUTES.CART}
             element={<CartPage />}
           />
 
           <Route
-            path="/checkout"
+            path={ROUTES.CHECKOUT}
             element={<CheckoutPage />}
           />
 
@@ -95,7 +97,7 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Admin routes */}
+        {/* Admin Routes */}
         <Route
           element={
             <ProtectedRoute allowedRoles={["admin"]} />
@@ -107,7 +109,7 @@ const AppRoutes = () => {
           />
         </Route>
 
-        {/* Manager routes */}
+        {/* Store Manager Routes */}
         <Route
           element={
             <ProtectedRoute allowedRoles={["manager"]} />
@@ -132,7 +134,7 @@ const AppRoutes = () => {
         />
       </Route>
 
-      {/* Guest authentication routes */}
+      {/* Guest Authentication Routes */}
       <Route element={<AuthLayout />}>
         <Route element={<GuestRoute />}>
           <Route

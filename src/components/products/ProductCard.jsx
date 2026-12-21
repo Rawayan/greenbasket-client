@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../contexts/CartContext";
 
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-BD", {

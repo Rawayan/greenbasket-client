@@ -10,7 +10,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import CartItem from "../../components/cart/CartItem";
 import CartSummary from "../../components/cart/CartSummary";
 
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../contexts/CartContext";
 
 const CartPage = () => {
   const {

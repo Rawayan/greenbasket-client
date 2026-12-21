@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton";

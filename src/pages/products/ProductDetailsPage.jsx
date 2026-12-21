@@ -13,7 +13,7 @@ import {
 import toast from "react-hot-toast";
 
 import { getProductById, getProducts } from "../../services/product.service";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../contexts/CartContext";
 
 import {
   Button,
@@ -413,3 +413,4 @@ const ProductDetailsPage = () => {
 };
 
 export default ProductDetailsPage;
+

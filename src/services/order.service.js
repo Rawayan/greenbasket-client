@@ -1,8 +1,9 @@
+
 import api from "./api";
 
 export const orderService = {
   async checkout(shippingAddress, notes = "") {
-    const response = await api.post("/orders/checkout", {
+    const response = await api.post("/orders/", {
       shippingAddress,
       notes,
     });
@@ -11,15 +12,10 @@ export const orderService = {
   },
 
   async getMyOrders(params = {}) {
-    const response = await api.get("/orders/my-orders", {
+    const response = await api.get("/orders/my", {
       params,
     });
 
-    return response.data;
-  },
-
-  async getOrderById(orderId) {
-    const response = await api.get(`/orders/${orderId}`);
     return response.data;
   },
 };

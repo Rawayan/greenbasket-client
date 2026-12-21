@@ -11,9 +11,10 @@ import {
   Package,
   ChevronDown,
 } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { useCart } from "../../context/CartContext";
-import { ROUTES } from "../../routes/routePaths";
+
+import { useAuth } from "../../contexts/AuthContext";
+import { useCart } from "../../contexts/CartContext";
+import { ROUTES } from "../routing/routePaths";
 import Button from "../ui/Button";
 
 const Navbar = () => {
@@ -30,6 +31,17 @@ const Navbar = () => {
     setAccountMenuOpen(false);
   };
 
+  const getDashboardRoute = () => {
+    switch (user?.role) {
+      case "admin":
+        return ROUTES.ADMIN;
+      case "manager":
+        return ROUTES.MANAGER;
+      default:
+        return ROUTES.ACCOUNT;
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -37,17 +49,6 @@ const Navbar = () => {
       navigate(ROUTES.LOGIN);
     } catch (error) {
       console.error("Logout failed:", error);
-    }
-  };
-
-  const getDashboardRoute = () => {
-    switch (user?.role) {
-      case "admin":
-        return ROUTES.ADMIN_DASHBOARD;
-      case "manager":
-        return ROUTES.MANAGER_DASHBOARD;
-      default:
-        return ROUTES.CUSTOMER_DASHBOARD;
     }
   };
 
@@ -63,10 +64,26 @@ const Navbar = () => {
     { label: "Shop", path: ROUTES.SHOP },
   ];
 
+  const CartIcon = () => (
+    <Link
+      to={ROUTES.CART}
+      onClick={closeMenus}
+      className="relative rounded-full p-2 text-gray-700 transition hover:bg-emerald-50 hover:text-emerald-600"
+      aria-label={`Shopping cart with ${itemCount} items`}
+    >
+      <ShoppingCart size={22} />
+
+      {itemCount > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-xs font-semibold text-white">
+          {itemCount > 99 ? "99+" : itemCount}
+        </span>
+      )}
+    </Link>
+  );
+
   return (
     <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Logo */}
         <Link
           to={ROUTES.HOME}
           onClick={closeMenus}
@@ -81,7 +98,6 @@ const Navbar = () => {
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex">
           {navigationLinks.map((item) => (
             <NavLink
@@ -94,35 +110,26 @@ const Navbar = () => {
           ))}
         </nav>
 
-        {/* Desktop Actions */}
         <div className="hidden items-center gap-4 md:flex">
           {isAuthenticated && user?.role === "customer" && (
-            <Link
-              to={ROUTES.CART}
-              className="relative rounded-full p-2 text-gray-700 transition hover:bg-emerald-50 hover:text-emerald-600"
-              aria-label={`Shopping cart with ${itemCount} items`}
-            >
-              <ShoppingCart size={22} />
-
-              {itemCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-xs font-semibold text-white">
-                  {itemCount > 99 ? "99+" : itemCount}
-                </span>
-              )}
-            </Link>
+            <CartIcon />
           )}
 
           {isAuthenticated ? (
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setAccountMenuOpen((previous) => !previous)}
+                onClick={() =>
+                  setAccountMenuOpen((previous) => !previous)
+                }
                 className="flex items-center gap-2 rounded-full border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-emerald-300 hover:bg-emerald-50"
               >
                 <User size={17} />
+
                 <span className="max-w-28 truncate">
                   {user?.name || user?.fullName || "Account"}
                 </span>
+
                 <ChevronDown size={15} />
               </button>
 
@@ -168,34 +175,24 @@ const Navbar = () => {
               </Link>
 
               <Link to={ROUTES.REGISTER}>
-                <Button size="sm">Get Started</Button>
+                <Button size="sm">
+                  Get Started
+                </Button>
               </Link>
             </div>
           )}
         </div>
 
-        {/* Mobile Actions */}
         <div className="flex items-center gap-3 md:hidden">
           {isAuthenticated && user?.role === "customer" && (
-            <Link
-              to={ROUTES.CART}
-              onClick={closeMenus}
-              className="relative rounded-full p-2 text-gray-700"
-              aria-label="Shopping cart"
-            >
-              <ShoppingCart size={22} />
-
-              {itemCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-xs font-semibold text-white">
-                  {itemCount > 99 ? "99+" : itemCount}
-                </span>
-              )}
-            </Link>
+            <CartIcon />
           )}
 
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((previous) => !previous)}
+            onClick={() =>
+              setMobileMenuOpen((previous) => !previous)
+            }
             className="rounded-lg p-2 text-gray-700 hover:bg-gray-100"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
@@ -205,7 +202,6 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="border-t border-gray-100 bg-white px-4 py-4 shadow-lg md:hidden">
           <nav className="flex flex-col gap-1">
@@ -271,7 +267,7 @@ const Navbar = () => {
                   onClick={closeMenus}
                   className="flex-1"
                 >
-                  <Button variant="outline" block>
+                  <Button variant="outline" fullWidth>
                     Login
                   </Button>
                 </Link>
@@ -281,7 +277,9 @@ const Navbar = () => {
                   onClick={closeMenus}
                   className="flex-1"
                 >
-                  <Button block>Register</Button>
+                  <Button fullWidth>
+                    Register
+                  </Button>
                 </Link>
               </div>
             )}

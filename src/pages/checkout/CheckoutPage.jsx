@@ -1,17 +1,21 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck, CreditCard } from "lucide-react";
 
 import Container from "../../components/ui/Container";
 import LoadingSpinner from "../../components/ui/LoadingSpinner";
 import EmptyState from "../../components/ui/EmptyState";
+import Button from "../../components/ui/Button";
 
 import ShippingAddressForm from "../../components/checkout/ShippingAddressForm";
 import CartSummary from "../../components/cart/CartSummary";
 
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../contexts/CartContext";
 import { orderService } from "../../services/order.service";
+import { paymentService } from "../../services/payment.service";
+import { paymentQueue } from "../../utils/paymentQueue";
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
@@ -21,10 +25,11 @@ const CheckoutPage = () => {
     subtotal,
     itemCount,
     loading: cartLoading,
-    clearCart,
+    refreshCart,
   } = useCart();
 
   const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
   const handleCheckout = async (shippingAddress) => {
     if (!items.length) {
@@ -32,14 +37,17 @@ const CheckoutPage = () => {
       return;
     }
 
+    let firstCreatedOrderId = null;
+
     setSubmitting(true);
+    setCheckoutError("");
 
     try {
-      const result = await orderService.checkout(
+      const orderResult = await orderService.checkout(
         shippingAddress
       );
 
-      const data = result?.data || result;
+      const data = orderResult?.data || orderResult;
 
       const orders = Array.isArray(data?.orders)
         ? data.orders
@@ -51,28 +59,54 @@ const CheckoutPage = () => {
 
       if (!orders.length) {
         throw new Error(
-          "The server did not return the created order information."
+          "The server did not return any created orders."
         );
       }
 
-      await clearCart();
+      const orderIds = orders
+        .map((order) => order._id)
+        .filter(Boolean);
 
-      toast.success("Your order has been placed!");
+      if (orderIds.length !== orders.length) {
+        throw new Error(
+          "One or more created orders are missing their IDs."
+        );
+      }
 
-      navigate("/order-placed", {
-        replace: true,
-        state: {
-          orders,
-          message:
-            result?.message || "Your order was created successfully.",
-        },
+      firstCreatedOrderId = orderIds[0];
+
+      // The backend already clears the cart after order creation.
+      await refreshCart().catch(() => {});
+
+      paymentQueue.save({
+        currentOrderId: firstCreatedOrderId,
+        remainingOrderIds: orderIds.slice(1),
       });
+
+      const session =
+        await paymentService.createCheckoutSession(
+          firstCreatedOrderId
+        );
+
+      window.location.assign(session.checkoutUrl);
     } catch (error) {
-      toast.error(
+      const message =
         error.response?.data?.message ||
-          error.message ||
-          "Unable to place your order."
-      );
+        error.message ||
+        "Unable to start checkout.";
+
+      setCheckoutError(message);
+      toast.error(message);
+
+      // If an order already exists, send the customer
+      // to the payment retry page instead of leaving
+      // them on an empty checkout screen.
+      if (firstCreatedOrderId) {
+        navigate(
+          `/payment/cancel?orderId=${firstCreatedOrderId}`,
+          { replace: true }
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -127,15 +161,23 @@ const CheckoutPage = () => {
           </h1>
 
           <p className="mt-2 text-sm text-gray-500">
-            Confirm your delivery information and place your order.
+            Confirm your delivery information and proceed to secure payment.
           </p>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,1fr)_350px]">
-          <ShippingAddressForm
-            onSubmit={handleCheckout}
-            submitting={submitting}
-          />
+          <div className="space-y-5">
+            <ShippingAddressForm
+              onSubmit={handleCheckout}
+              submitting={submitting}
+            />
+
+            {checkoutError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {checkoutError}
+              </div>
+            )}
+          </div>
 
           <div className="space-y-4 lg:sticky lg:top-24">
             <CartSummary
@@ -153,21 +195,32 @@ const CheckoutPage = () => {
 
                 <div>
                   <p className="text-sm font-bold text-green-900">
-                    Secure Order Processing
+                    Secure Stripe Payment
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-green-800">
-                    The server validates product availability,
-                    prices and order totals before creating your order.
+                    Your payment is processed through Stripe Checkout.
+                    Card details are not stored by GreenBasket.
                   </p>
                 </div>
               </div>
             </div>
 
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-gray-100 bg-white p-3 text-sm text-gray-500">
+              <CreditCard size={18} />
+              Secure card payment
+            </div>
+
             <p className="text-center text-xs leading-5 text-gray-400">
-              Delivery fee and final totals are calculated by
-              the server.
+              Final prices, stock and delivery fees are calculated by the server.
             </p>
+
+            {submitting && (
+              <LoadingSpinner
+                size="small"
+                label="Creating your order and payment session..."
+              />
+            )}
           </div>
         </div>
       </Container>

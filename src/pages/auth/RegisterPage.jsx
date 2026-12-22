@@ -1,16 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
-import { ArrowRight, UserPlus } from "lucide-react";
+import { Camera, UserPlus } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 import Button from "../../components/ui/Button";
+
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+];
 
 const passwordSchema = z
   .string()
@@ -32,12 +40,6 @@ const registerSchema = z
       .trim()
       .email("Enter a valid email address.")
       .max(254),
-
-    photoURL: z
-      .string()
-      .trim()
-      .url("Enter a valid photo URL.")
-      .max(500, "Photo URL is too long."),
 
     phone: z
       .string()
@@ -65,6 +67,8 @@ const RegisterPage = () => {
   const navigate = useNavigate();
 
   const [submitting, setSubmitting] = useState(false);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
 
   const {
     register,
@@ -76,7 +80,6 @@ const RegisterPage = () => {
     defaultValues: {
       name: "",
       email: "",
-      photoURL: "",
       phone: "",
       password: "",
       confirmPassword: "",
@@ -86,20 +89,62 @@ const RegisterPage = () => {
 
   const selectedRole = watch("role");
 
+  useEffect(() => {
+    return () => {
+      if (avatarPreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
+
+  const handleAvatarChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      toast.error("Please choose a JPEG, PNG, WEBP, or AVIF image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_SIZE) {
+      toast.error("Profile picture must be 5MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    if (avatarPreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarPreview);
+    }
+
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const removeAvatar = () => {
+    if (avatarPreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarPreview);
+    }
+    setAvatarFile(null);
+    setAvatarPreview("");
+  };
+
   const onSubmit = async (values) => {
     setSubmitting(true);
 
     try {
-      const payload = {
-        name: values.name.trim(),
-        email: values.email.trim().toLowerCase(),
-        password: values.password,
-        phone: values.phone.trim(),
-        photoURL: values.photoURL.trim(),
-        role: values.role,
-      };
+      const formData = new FormData();
+      formData.append("name", values.name.trim());
+      formData.append("email", values.email.trim().toLowerCase());
+      formData.append("password", values.password);
+      formData.append("phone", values.phone.trim());
+      formData.append("role", values.role);
 
-      const result = await registerUser(payload);
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      const result = await registerUser(formData);
 
       if (values.role === "manager") {
         toast.success("Registration submitted. Please wait for Admin approval, then log in.");
@@ -143,6 +188,52 @@ const RegisterPage = () => {
         onSubmit={handleSubmit(onSubmit)}
         className="space-y-4"
       >
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-gray-700">
+            Profile Picture (Optional)
+          </label>
+          <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-gray-50/70 p-3">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white text-gray-400">
+              {avatarPreview ? (
+                <img
+                  src={avatarPreview}
+                  alt="Profile preview"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Camera size={24} />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-brand-300 hover:text-brand-700">
+                <Camera size={16} />
+                <span>{avatarFile ? "Change photo" : "Upload photo"}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="hidden"
+                  onChange={handleAvatarChange}
+                  disabled={submitting}
+                />
+              </label>
+              <p className="mt-2 text-xs leading-5 text-gray-500">
+                JPG, PNG, WEBP or AVIF. Max 5MB.
+              </p>
+              {avatarFile ? (
+                <button
+                  type="button"
+                  onClick={removeAvatar}
+                  disabled={submitting}
+                  className="mt-1 text-xs font-semibold text-red-600 hover:text-red-700"
+                >
+                  Remove selected photo
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
         <AuthField
           label="Full Name"
           name="name"
@@ -161,17 +252,6 @@ const RegisterPage = () => {
           autoComplete="email"
           register={register}
           error={errors.email}
-          disabled={submitting}
-        />
-
-        <AuthField
-          label="Photo URL"
-          name="photoURL"
-          type="url"
-          placeholder="https://example.com/photo.jpg"
-          autoComplete="photo"
-          register={register}
-          error={errors.photoURL}
           disabled={submitting}
         />
 

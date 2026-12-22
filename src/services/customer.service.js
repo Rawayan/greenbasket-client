@@ -43,6 +43,11 @@ export const customerService = {
     };
   },
 
+  getDashboard: async () => {
+    const response = await api.get("/analytics/customer");
+    return response.data.data;
+  },
+
   cancelOrder: async (orderId, reason = "") => {
     const response = await api.patch(
       `/orders/${orderId}/cancel`,

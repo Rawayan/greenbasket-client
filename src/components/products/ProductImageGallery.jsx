@@ -1,14 +1,21 @@
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 
-const ProductImageGallery = ({ product }) => {
+const ProductImageGallery = ({ product, images: imagesProp }) => {
+  const productName = product?.name || "Product";
+
   const images = [
-    ...(Array.isArray(product.images)
+    ...(Array.isArray(imagesProp)
+      ? imagesProp.map((image) =>
+          typeof image === "string" ? image : image?.url
+        )
+      : []),
+    ...(Array.isArray(product?.images)
       ? product.images.map((image) =>
           typeof image === "string" ? image : image?.url
         )
       : []),
-    product.image,
+    product?.image,
   ].filter(Boolean);
 
   const [activeImage, setActiveImage] = useState(0);
@@ -28,7 +35,7 @@ const ProductImageGallery = ({ product }) => {
       <div className="aspect-square overflow-hidden rounded-3xl bg-white">
         <img
           src={selectedImage}
-          alt={product.name}
+          alt={productName}
           className="h-full w-full object-cover"
         />
       </div>
@@ -50,7 +57,7 @@ const ProductImageGallery = ({ product }) => {
             >
               <img
                 src={image}
-                alt={`${product.name} ${index + 1}`}
+                alt={`${productName} ${index + 1}`}
                 className="h-full w-full object-cover"
               />
             </button>

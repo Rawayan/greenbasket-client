@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BadgePercent } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -10,6 +10,11 @@ const formatPrice = (price) =>
   new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(Number(price || 0));
 
 const SpecialOffersSection = ({ products = [] }) => {
+  const { addToCart } = useCart();
+  const { isAuthenticated, user } = useAuth();
+  const [addingId, setAddingId] = useState(null);
+  const navigate = useNavigate();
+
   const offers = products
     .filter(
       (product) =>
@@ -31,13 +36,11 @@ const SpecialOffersSection = ({ products = [] }) => {
     return null;
   }
 
-  const { addToCart } = useCart();
-  const { isAuthenticated, user } = useAuth();
-  const [addingId, setAddingId] = useState(null);
-
   const handleAddToCart = async (product) => {
     if (!isAuthenticated) {
-      window.location.assign(`/login`);
+      navigate("/login", {
+        state: { from: { pathname: `/products/${product._id}` } },
+      });
       return;
     }
     if (user?.role !== "customer") {

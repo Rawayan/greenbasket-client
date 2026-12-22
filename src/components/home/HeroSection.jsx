@@ -117,15 +117,15 @@ const HeroSection = () => {
               >
                 <Link
                   to="/shop"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-sm font-bold text-green-900 shadow-lg transition hover:-translate-y-1 hover:bg-green-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-sm font-bold !text-green-900 shadow-lg transition hover:-translate-y-1 hover:bg-green-50"
                 >
                   {slide.button}
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} className="text-green-900" />
                 </Link>
 
                 <Link
                   to="/shop"
-                  className="rounded-xl border border-white/40 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10"
+                  className="inline-flex items-center rounded-xl border-2 border-white/80 bg-white/10 px-7 py-4 text-sm font-bold !text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
                   Discover More
                 </Link>

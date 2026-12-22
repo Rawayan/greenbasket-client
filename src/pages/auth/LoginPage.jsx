@@ -57,7 +57,10 @@ const LoginPage = () => {
   });
 
   const redirectAfterLogin = (user) => {
-    const requestedPath = location.state?.from?.pathname;
+    const from = location.state?.from;
+    const requestedPath = from
+      ? `${from.pathname || ""}${from.search || ""}${from.hash || ""}`
+      : "";
 
     const dashboardPath = getDashboardPath(user.role);
 

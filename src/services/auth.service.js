@@ -6,10 +6,14 @@ let bootstrapPromise = null;
 
 export const authService = {
   async register(payload) {
-    const response = await api.post(
-      "/auth/register",
-      payload
-    );
+    const isFormData =
+      typeof FormData !== "undefined" && payload instanceof FormData;
+
+    const response = await api.post("/auth/register", payload, {
+      headers: isFormData
+        ? { "Content-Type": "multipart/form-data" }
+        : undefined,
+    });
 
     return response.data;
   },

@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShoppingCart, Star, Package } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
+import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
 
 const formatPrice = (amount) =>
@@ -16,7 +17,9 @@ const formatPrice = (amount) =>
 
 const ProductCard = ({ product }) => {
   const [adding, setAdding] = useState(false);
-
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const { addToCart } = useCart();
 
   const image =
@@ -44,6 +47,21 @@ const ProductCard = ({ product }) => {
       : 0);
 
   const handleAddToCart = async () => {
+    if (!user) {
+      toast("Please log in to add items to your cart.");
+      navigate("/login", {
+        state: { from: { pathname: location.pathname, search: location.search } },
+      });
+      return;
+    }
+
+    if (user.role !== "customer") {
+      toast.error("Only customer accounts can add items to cart.");
+      return;
+    }
+
+    if (!available || adding) return;
+
     setAdding(true);
 
     try {
@@ -131,10 +149,10 @@ const ProductCard = ({ product }) => {
           </div>
         )}
 
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+        <div className="mt-auto flex flex-col gap-2 pt-4">
           <Link
             to={`/products/${product._id}`}
-            className="inline-flex items-center justify-center rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-brand-300 hover:text-brand-700"
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
           >
             View Details
           </Link>
@@ -145,6 +163,7 @@ const ProductCard = ({ product }) => {
             loading={adding}
             leftIcon={ShoppingCart}
             onClick={handleAddToCart}
+            className="shadow-sm"
           >
             {available ? "Add to Cart" : "Unavailable"}
           </Button>

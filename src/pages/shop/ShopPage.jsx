@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { RefreshCw, ShoppingBag, X } from "lucide-react";
 import toast from "react-hot-toast";
@@ -25,6 +26,9 @@ const initialFilters = {
 const PAGE_SIZE = 12;
 
 const ShopPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryFromUrl = searchParams.get("category") || "";
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [stores, setStores] = useState([]);
@@ -33,7 +37,10 @@ const ShopPage = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sort, setSort] = useState("newest");
 
-  const [filters, setFilters] = useState(initialFilters);
+  const [filters, setFilters] = useState({
+    ...initialFilters,
+    category: categoryFromUrl,
+  });
 
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -54,6 +61,13 @@ const ShopPage = () => {
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, sort, filters]);
+
+  useEffect(() => {
+    setFilters((prev) => {
+      if (prev.category === categoryFromUrl) return prev;
+      return { ...prev, category: categoryFromUrl };
+    });
+  }, [categoryFromUrl]);
 
   useEffect(() => {
     let active = true;
@@ -202,6 +216,16 @@ const ShopPage = () => {
     }
 
     setFilters(nextFilters);
+
+    if (nextFilters.category !== categoryFromUrl) {
+      const nextParams = new URLSearchParams(searchParams);
+      if (nextFilters.category) {
+        nextParams.set("category", nextFilters.category);
+      } else {
+        nextParams.delete("category");
+      }
+      setSearchParams(nextParams);
+    }
   };
 
   const clearFilters = () => {
@@ -209,6 +233,12 @@ const ShopPage = () => {
     setSearch("");
     setSort("newest");
     setPage(1);
+
+    if (searchParams.has("category")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("category");
+      setSearchParams(nextParams);
+    }
   };
 
   const changePage = (nextPage) => {

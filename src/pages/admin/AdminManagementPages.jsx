@@ -32,7 +32,7 @@ const currency = (amount) =>
   }).format(Number(amount || 0));
 
 const getError = (error, fallback) =>
-  error.response?.data?.message || fallback;
+  error.response?.data?.message || error.message || fallback;
 
 const statusVariant = (status) => {
   const variants = {
@@ -1171,6 +1171,15 @@ const emptyProductForm = {
   isFeatured: false,
 };
 
+const PRODUCT_IMAGE_MAX_COUNT = 8;
+const PRODUCT_IMAGE_MAX_SIZE = 5 * 1024 * 1024;
+const PRODUCT_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+];
+
 export const AdminProductsPage = () => {
   const [products, setProducts] = useState([]);
   const [stores, setStores] = useState([]);
@@ -1181,6 +1190,23 @@ export const AdminProductsPage = () => {
   const [editingProduct, setEditingProduct] = useState(null);
   const [form, setForm] = useState(emptyProductForm);
   const [saving, setSaving] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [selectedImagePreviews, setSelectedImagePreviews] = useState([]);
+  const [existingImages, setExistingImages] = useState([]);
+  const [removingImage, setRemovingImage] = useState("");
+
+  useEffect(() => {
+    const previews = selectedImages.map((file) => ({
+      file,
+      url: URL.createObjectURL(file),
+    }));
+
+    setSelectedImagePreviews(previews);
+
+    return () => {
+      previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+    };
+  }, [selectedImages]);
 
   const loadData = async () => {
     try {
@@ -1225,9 +1251,20 @@ export const AdminProductsPage = () => {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
+  const resetProductModal = () => {
+    setModalOpen(false);
+    setEditingProduct(null);
+    setForm(emptyProductForm);
+    setSelectedImages([]);
+    setExistingImages([]);
+    setRemovingImage("");
+  };
+
   const openCreate = () => {
     setEditingProduct(null);
     setForm(emptyProductForm);
+    setSelectedImages([]);
+    setExistingImages([]);
     setModalOpen(true);
   };
 
@@ -1247,7 +1284,75 @@ export const AdminProductsPage = () => {
       brand: product.brand || "",
       isFeatured: Boolean(product.isFeatured),
     });
+    setSelectedImages([]);
+    setExistingImages(
+      Array.isArray(product.images) ? product.images : []
+    );
     setModalOpen(true);
+  };
+
+  const handleImageSelection = (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+
+    if (!files.length) return;
+
+    const remainingSlots =
+      PRODUCT_IMAGE_MAX_COUNT - existingImages.length - selectedImages.length;
+
+    if (remainingSlots <= 0) {
+      toast.error(`A product can have at most ${PRODUCT_IMAGE_MAX_COUNT} images.`);
+      return;
+    }
+
+    const acceptedFiles = [];
+
+    for (const file of files) {
+      if (!PRODUCT_IMAGE_TYPES.includes(file.type)) {
+        toast.error(`${file.name}: only JPEG, PNG, WEBP or AVIF images are allowed.`);
+        continue;
+      }
+
+      if (file.size > PRODUCT_IMAGE_MAX_SIZE) {
+        toast.error(`${file.name}: image size must be 5 MB or less.`);
+        continue;
+      }
+
+      if (acceptedFiles.length >= remainingSlots) {
+        toast.error(`You can add only ${remainingSlots} more image(s).`);
+        break;
+      }
+
+      acceptedFiles.push(file);
+    }
+
+    if (acceptedFiles.length) {
+      setSelectedImages((current) => [...current, ...acceptedFiles]);
+    }
+  };
+
+  const removeSelectedImage = (index) => {
+    setSelectedImages((current) =>
+      current.filter((_, imageIndex) => imageIndex !== index)
+    );
+  };
+
+  const removeExistingImage = async (imageUrl) => {
+    if (!editingProduct?._id || !imageUrl) return;
+
+    try {
+      setRemovingImage(imageUrl);
+      await adminService.removeProductImage(editingProduct._id, imageUrl);
+      setExistingImages((current) =>
+        current.filter((image) => image !== imageUrl)
+      );
+      toast.success("Product image removed.");
+      await loadData();
+    } catch (error) {
+      toast.error(getError(error, "Could not remove product image."));
+    } finally {
+      setRemovingImage("");
+    }
   };
 
   const submitProduct = async (event) => {
@@ -1277,19 +1382,57 @@ export const AdminProductsPage = () => {
     try {
       setSaving(true);
 
+      let saveResult;
+
       if (editingProduct) {
-        await adminService.updateProduct(
+        saveResult = await adminService.updateProduct(
           editingProduct._id,
           payload
         );
-        toast.success("Product updated.");
       } else {
-        await adminService.createProduct(payload);
-        toast.success("Product created.");
+        saveResult = await adminService.createProduct(payload);
       }
 
-      setModalOpen(false);
-      loadData();
+      const savedProduct =
+        saveResult?.product ||
+        saveResult?.data?.product ||
+        saveResult;
+
+      const productId = savedProduct?._id || editingProduct?._id;
+
+      if (!productId) {
+        throw new Error(
+          "Product was saved, but the server did not return its ID. Please refresh the product list."
+        );
+      }
+
+      if (selectedImages.length) {
+        try {
+          await adminService.uploadProductImages(
+            productId,
+            selectedImages
+          );
+          toast.success(
+            editingProduct
+              ? "Product and images updated successfully."
+              : "Product created and images uploaded successfully."
+          );
+        } catch (uploadError) {
+          toast.error(
+            getError(
+              uploadError,
+              "Product was saved, but image upload failed. Edit the product and try uploading the images again."
+            )
+          );
+        }
+      } else {
+        toast.success(
+          editingProduct ? "Product updated." : "Product created."
+        );
+      }
+
+      resetProductModal();
+      await loadData();
     } catch (error) {
       toast.error(getError(error, "Could not save product."));
     } finally {
@@ -1309,7 +1452,7 @@ export const AdminProductsPage = () => {
         toast.success("Product activated.");
       }
 
-      loadData();
+      await loadData();
     } catch (error) {
       toast.error(getError(error, "Could not update product."));
     }
@@ -1324,7 +1467,7 @@ export const AdminProductsPage = () => {
       <PageHeader
         eyebrow="Administration"
         title="Product Management"
-        description="Manage marketplace products, pricing, inventory and availability."
+        description="Manage marketplace products, pricing, inventory, images and availability."
         action={loadData}
         onAction={openCreate}
         actionLabel="Add Product"
@@ -1440,10 +1583,10 @@ export const AdminProductsPage = () => {
       {modalOpen && (
         <Modal
           title={editingProduct ? "Edit Product" : "Add Product"}
-          onClose={() => setModalOpen(false)}
+          onClose={resetProductModal}
           wide
         >
-          <form onSubmit={submitProduct} className="space-y-4">
+          <form onSubmit={submitProduct} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label="Product name"
@@ -1567,15 +1710,117 @@ export const AdminProductsPage = () => {
               Featured product
             </label>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <section className="space-y-3 rounded-xl border border-gray-200 p-4">
+              <div>
+                <h3 className="font-semibold text-gray-900">
+                  Product images
+                </h3>
+                <p className="mt-1 text-xs text-gray-500">
+                  JPEG, PNG, WEBP or AVIF. Maximum 5 MB per image and{" "}
+                  {PRODUCT_IMAGE_MAX_COUNT} images per product.
+                </p>
+              </div>
+
+              {existingImages.length > 0 && (
+                <div>
+                  <p className="mb-2 text-sm font-medium text-gray-700">
+                    Uploaded images
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {existingImages.map((imageUrl, index) => (
+                      <div
+                        key={`${imageUrl}-${index}`}
+                        className="relative overflow-hidden rounded-lg border border-gray-200"
+                      >
+                        <img
+                          src={imageUrl}
+                          alt={`Product image ${index + 1}`}
+                          className="h-28 w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeExistingImage(imageUrl)}
+                          disabled={Boolean(removingImage) || saving}
+                          className="absolute right-1 top-1 rounded-full bg-red-600 px-2 py-1 text-xs font-semibold text-white shadow disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {removingImage === imageUrl ? "Removing..." : "Remove"}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-medium text-gray-700">
+                    Select new images ({existingImages.length + selectedImages.length}/{PRODUCT_IMAGE_MAX_COUNT})
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    multiple
+                    onChange={handleImageSelection}
+                    disabled={
+                      saving ||
+                      existingImages.length + selectedImages.length >=
+                        PRODUCT_IMAGE_MAX_COUNT
+                    }
+                    className="block w-full cursor-pointer rounded-lg border border-gray-200 bg-white p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                </label>
+              </div>
+
+              {selectedImagePreviews.length > 0 && (
+                <div>
+                  <p className="mb-2 text-sm font-medium text-gray-700">
+                    Images ready to upload
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {selectedImagePreviews.map((preview, index) => (
+                      <div
+                        key={`${preview.file.name}-${preview.file.lastModified}-${index}`}
+                        className="relative overflow-hidden rounded-lg border border-dashed border-brand-300"
+                      >
+                        <img
+                          src={preview.url}
+                          alt={preview.file.name}
+                          className="h-28 w-full object-cover"
+                        />
+                        <div className="p-2">
+                          <p className="truncate text-xs text-gray-600">
+                            {preview.file.name}
+                          </p>
+                          <p className="text-[11px] text-gray-400">
+                            {(preview.file.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeSelectedImage(index)}
+                          disabled={saving}
+                          className="absolute right-1 top-1 rounded-full bg-gray-900/80 px-2 py-1 text-xs font-semibold text-white disabled:opacity-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
               <Button
+                type="button"
                 variant="outline"
-                onClick={() => setModalOpen(false)}
+                onClick={resetProductModal}
+                disabled={saving}
               >
                 Cancel
               </Button>
               <Button type="submit" loading={saving}>
-                Save Product
+                {editingProduct ? "Save Changes" : "Create Product"}
               </Button>
             </div>
           </form>

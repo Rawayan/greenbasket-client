@@ -1,3 +1,4 @@
+
 import api from "./api";
 
 export const adminService = {
@@ -123,6 +124,39 @@ export const adminService = {
     return data.data;
   },
 
+  // Product image upload
+  uploadProductImages: async (productId, files) => {
+    const formData = new FormData();
+
+    Array.from(files).forEach((file) => {
+      formData.append("images", file);
+    });
+
+    const { data } = await api.post(
+      `/products/${productId}/images`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return data.data;
+  },
+
+  // Product image removal
+  removeProductImage: async (productId, imageUrl) => {
+    const { data } = await api.delete(
+      `/products/${productId}/images`,
+      {
+        data: { imageUrl },
+      }
+    );
+
+    return data.data;
+  },
+
   // Orders
   getOrders: async (params = {}) => {
     const { data } = await api.get("/orders/admin/all", {
@@ -132,3 +166,5 @@ export const adminService = {
     return data;
   },
 };
+
+export default adminService;

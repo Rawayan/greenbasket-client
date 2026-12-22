@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ShoppingCart, Star, Package } from "lucide-react";
+import { ShoppingCart, Star, Package } from "../../components/ui/icons";
 import { useState } from "react";
 import toast from "react-hot-toast";
 

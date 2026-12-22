@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowLeft, ShieldCheck, CreditCard } from "lucide-react";
+import { ArrowLeft, ShieldCheck, CreditCard } from "../../components/ui/icons";
 
 import Container from "../../components/ui/Container";
 import LoadingSpinner from "../../components/ui/LoadingSpinner";

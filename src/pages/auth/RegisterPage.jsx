@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
-import { Camera, UserPlus } from "lucide-react";
+import { Camera, UserPlus } from "../../components/ui/icons";
 
 import { useAuth } from "../../contexts/AuthContext";
 import AuthField from "../../components/auth/AuthField";

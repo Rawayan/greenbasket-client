@@ -1,4 +1,4 @@
-import { ArrowRight, Leaf } from "lucide-react";
+import { ArrowRight, Leaf } from "../../components/ui/icons";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 

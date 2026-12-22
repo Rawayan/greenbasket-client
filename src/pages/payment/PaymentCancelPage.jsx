@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, CreditCard, ShoppingBag } from "lucide-react";
+import { AlertCircle, CreditCard, ShoppingBag } from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import Container from "../../components/ui/Container";

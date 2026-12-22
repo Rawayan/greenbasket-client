@@ -12,7 +12,7 @@ import {
   Package,
   ChevronDown,
   Sparkles,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
@@ -91,11 +91,13 @@ const Navbar = () => {
         <Link
           to={ROUTES.HOME}
           onClick={closeMenus}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2.5"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
-            <Package size={23} />
-          </div>
+          <img
+            src="/shopping-basket.png"
+            alt="GreenBasket logo"
+            className="h-10 w-10 rounded-xl object-contain"
+          />
 
           <span className="text-xl font-bold tracking-tight text-gray-900">
             Green<span className="text-emerald-600">Basket</span>

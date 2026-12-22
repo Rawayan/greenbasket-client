@@ -8,7 +8,7 @@ import {
   CreditCard,
   RefreshCw,
   TrendingUp,
-} from "lucide-react";
+} from "../../components/ui/icons";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 

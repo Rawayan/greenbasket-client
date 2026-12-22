@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingCart } from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import Container from "../../components/ui/Container";

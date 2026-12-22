@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ShieldCheck,
   XCircle,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 import Container from "../../components/ui/Container";
 import Button from "../../components/ui/Button";

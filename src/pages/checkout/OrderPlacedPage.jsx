@@ -1,5 +1,5 @@
 import { Link, useLocation, Navigate } from "react-router-dom";
-import { CheckCircle2, Package, ShoppingBag } from "lucide-react";
+import { CheckCircle2, Package, ShoppingBag } from "../../components/ui/icons";
 
 import Container from "../../components/ui/Container";
 import Button from "../../components/ui/Button";

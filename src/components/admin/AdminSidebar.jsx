@@ -9,7 +9,7 @@ import {
   CreditCard,
   X,
   Leaf,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 const navigation = [
   {

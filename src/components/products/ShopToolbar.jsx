@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "../../components/ui/icons";
 
 const ShopToolbar = ({
   search,

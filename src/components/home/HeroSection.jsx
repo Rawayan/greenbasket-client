@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ShoppingBasket } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShoppingBasket } from "../../components/ui/icons";
 import { Link } from "react-router-dom";
 
 const slides = [

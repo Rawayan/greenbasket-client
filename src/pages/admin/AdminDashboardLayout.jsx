@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import { Menu, Bell, ShieldCheck } from "lucide-react";
+import { Menu, Bell, ShieldCheck } from "../../components/ui/icons";
 
 import { useAuth } from "../../contexts/AuthContext";
 import AdminSidebar from "../../components/admin/AdminSidebar";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ImageOff } from "lucide-react";
+import { ImageOff } from "../../components/ui/icons";
 
 const ProductImageGallery = ({ product, images: imagesProp }) => {
   const productName = product?.name || "Product";

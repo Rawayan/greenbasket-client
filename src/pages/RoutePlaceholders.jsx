@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ShoppingBasket,
-} from "lucide-react";
+} from "../components/ui/icons";
 
 export const RoutePlaceholder = ({
   title,

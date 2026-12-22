@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MapPin } from "lucide-react";
+import { MapPin } from "../../components/ui/icons";
 
 import AuthField from "../auth/AuthField";
 import Button from "../ui/Button";

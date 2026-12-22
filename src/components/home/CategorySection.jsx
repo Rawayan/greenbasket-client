@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, LayoutGrid } from "lucide-react";
+import { ArrowRight, LayoutGrid } from "../../components/ui/icons";
 
 import CategoryCard from "./CategoryCard";
 

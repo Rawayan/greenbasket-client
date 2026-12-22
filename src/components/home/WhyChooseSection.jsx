@@ -1,15 +1,15 @@
 import {
-  BadgeCheck,
+  Leaf,
   ShieldCheck,
   Truck,
   Wallet,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 import { motion } from "motion/react";
 
 const benefits = [
   {
-    icon: BadgeCheck,
+    icon: Leaf,
     title: "Fresh and Quality Products",
     description:
       "Shop fresh groceries and quality essentials from trusted local stores.",

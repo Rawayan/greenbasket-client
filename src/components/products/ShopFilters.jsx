@@ -1,4 +1,4 @@
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "../../components/ui/icons";
 
 const ShopFilters = ({
   categories = [],

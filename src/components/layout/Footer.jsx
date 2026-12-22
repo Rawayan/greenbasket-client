@@ -1,9 +1,11 @@
 import {
+  Facebook,
+  Instagram,
   Mail,
   MapPin,
   Phone,
-  ShoppingBasket,
-} from "lucide-react";
+  XBrand,
+} from "../../components/ui/icons";
 
 import { Link } from "react-router-dom";
 
@@ -18,9 +20,11 @@ const Footer = () => {
           {/* Brand */}
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-brand-200">
-                <ShoppingBasket size={25} />
-              </span>
+              <img
+                src="/shopping-basket.png"
+                alt="GreenBasket logo"
+                className="h-11 w-11 rounded-xl object-contain"
+              />
 
               <span className="text-2xl font-extrabold">
                 GreenBasket
@@ -40,9 +44,9 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-lg font-bold transition hover:bg-white/20"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
               >
-                f
+                <Facebook size={20} aria-hidden="true" />
               </a>
 
               <a
@@ -52,19 +56,17 @@ const Footer = () => {
                 aria-label="Instagram"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
               >
-                <span className="text-lg font-bold" aria-hidden="true">
-  ◎
-</span>
+                <Instagram size={20} aria-hidden="true" />
               </a>
 
               <a
                 href="https://www.twitter.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Twitter"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-sm font-bold transition hover:bg-white/20"
+                aria-label="X"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
               >
-                X
+                <XBrand size={20} aria-hidden="true" />
               </a>
             </div>
           </div>

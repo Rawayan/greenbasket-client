@@ -2,10 +2,9 @@ import { Link, Outlet } from "react-router-dom";
 
 import {
   Leaf,
-  ShoppingBasket,
   ShieldCheck,
   Truck,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 const AuthLayout = () => {
   return (
@@ -20,9 +19,11 @@ const AuthLayout = () => {
           to="/"
           className="relative z-10 inline-flex items-center gap-3"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">
-            <ShoppingBasket size={28} />
-          </span>
+          <img
+            src="/shopping-basket.png"
+            alt="GreenBasket logo"
+            className="h-12 w-12 rounded-xl object-contain"
+          />
 
           <span className="text-2xl font-extrabold">
             GreenBasket
@@ -95,7 +96,7 @@ const AuthLayout = () => {
             to="/"
             className="mb-8 inline-flex items-center gap-2 text-xl font-extrabold text-brand-900 lg:hidden"
           >
-            <ShoppingBasket size={27} />
+            <img src="/shopping-basket.png" alt="GreenBasket logo" className="h-8 w-8 rounded-lg object-contain" />
             GreenBasket
           </Link>
 

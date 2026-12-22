@@ -1,6 +1,6 @@
 import { Component } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RotateCcw, ShoppingBasket } from "lucide-react";
+import { ArrowLeft, RotateCcw, ShoppingBasket } from "../../components/ui/icons";
 
 class ErrorBoundary extends Component {
   constructor(props) {

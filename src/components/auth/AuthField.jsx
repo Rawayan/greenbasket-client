@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   Eye,
   EyeOff,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 const AuthField = ({
   label,

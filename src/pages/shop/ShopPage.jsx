@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { RefreshCw, ShoppingBag, X } from "lucide-react";
+import { RefreshCw, ShoppingBag, X } from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import Container from "../../components/ui/Container";

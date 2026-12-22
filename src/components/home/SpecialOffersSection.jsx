@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BadgePercent } from "lucide-react";
+import { ArrowRight, BadgePercent } from "../../components/ui/icons";
 import { useState } from "react";
 import toast from "react-hot-toast";
 

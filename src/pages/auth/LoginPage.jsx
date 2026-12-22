@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
-import { ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowRight, LockKeyhole } from "../../components/ui/icons";
 
 import { useAuth } from "../../contexts/AuthContext";
 import AuthField from "../../components/auth/AuthField";

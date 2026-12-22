@@ -12,7 +12,7 @@ import {
   ShoppingCart,
   Store,
   Truck,
-} from "lucide-react";
+} from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import { getProductById, getProducts } from "../../services/product.service";

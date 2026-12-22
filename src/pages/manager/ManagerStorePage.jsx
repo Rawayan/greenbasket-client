@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Store, Save, MapPin, Phone, RefreshCw } from "lucide-react";
+import { Store, Save, MapPin, Phone, RefreshCw } from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import { managerService } from "../../services/manager.service";

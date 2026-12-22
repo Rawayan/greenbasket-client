@@ -15,7 +15,7 @@ import {
   ShoppingBag,
   Wallet,
   CreditCard,
-} from "lucide-react";
+} from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import { adminService } from "../../services/admin.service";

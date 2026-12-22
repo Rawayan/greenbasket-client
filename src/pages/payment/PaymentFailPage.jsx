@@ -1,4 +1,4 @@
-﻿import { AlertCircle, ShoppingBag } from "lucide-react";
+import { AlertCircle, ShoppingBag } from "../../components/ui/icons";
 import { Link } from "react-router-dom";
 import Container from "../../components/ui/Container";
 import Button from "../../components/ui/Button";

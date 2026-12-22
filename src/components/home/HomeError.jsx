@@ -1,4 +1,4 @@
-import { RefreshCw, WifiOff } from "lucide-react";
+import { RefreshCw, WifiOff } from "../../components/ui/icons";
 
 const HomeError = ({ message, onRetry }) => {
   return (

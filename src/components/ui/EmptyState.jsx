@@ -1,4 +1,4 @@
-import { PackageOpen } from "lucide-react";
+import { PackageOpen } from "../../components/ui/icons";
 
 import Button from "./Button";
 

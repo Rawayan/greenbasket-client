@@ -7,7 +7,7 @@ import {
   Camera,
   Save,
   ShieldCheck,
-} from "lucide-react";
+} from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import { useAuth } from "../../contexts/AuthContext";

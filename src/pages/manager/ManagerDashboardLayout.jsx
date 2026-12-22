@@ -5,7 +5,7 @@ import {
   Menu,
   Store,
   ShieldCheck,
-} from "lucide-react";
+} from "../../components/ui/icons";
 
 import { useAuth } from "../../contexts/AuthContext";
 import ManagerSidebar from "../../components/manager/ManagerSidebar";

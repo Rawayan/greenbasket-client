@@ -12,7 +12,7 @@ import {
   ChevronUp,
   XCircle,
   RefreshCw,
-} from "lucide-react";
+} from "../../components/ui/icons";
 import toast from "react-hot-toast";
 
 import { customerService } from "../../services/customer.service";

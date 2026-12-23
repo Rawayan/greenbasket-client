@@ -31,7 +31,7 @@ export const ICON_MAP = {
   LoaderCircle: "spinner",
   LockKeyhole: "lock",
   LogOut: "exit",
-  Mail: "mail",
+  Mail: "email",
   MapPin: "marker",
   Menu: "menu",
   MessageCircle: "speech-bubble",

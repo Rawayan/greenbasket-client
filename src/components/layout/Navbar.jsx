@@ -99,7 +99,7 @@ const Navbar = () => {
             className="h-10 w-10 rounded-xl object-contain"
           />
 
-          <span className="text-xl font-bold tracking-tight text-gray-900">
+          <span className="font-brand text-xl tracking-tight text-gray-900">
             Green<span className="text-emerald-600">Basket</span>
           </span>
         </Link>

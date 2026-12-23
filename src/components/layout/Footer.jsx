@@ -26,7 +26,7 @@ const Footer = () => {
                 className="h-11 w-11 rounded-xl object-contain"
               />
 
-              <span className="text-2xl font-extrabold">
+              <span className="font-brand text-2xl">
                 GreenBasket
               </span>
             </Link>

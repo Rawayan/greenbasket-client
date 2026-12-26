@@ -59,7 +59,7 @@ const CartPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 sm:py-14">
+    <div className="min-h-screen bg-transparent py-10 sm:py-14">
       <Container>
         <Link
           to="/shop"
@@ -75,7 +75,7 @@ const CartPage = () => {
           </div>
 
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900">
+            <h1 className="font-display text-3xl font-semibold text-gray-900">
               My Shopping Cart
             </h1>
 

@@ -3,6 +3,20 @@
 
 GreenBasket is a smart grocery marketplace and delivery platform built with React, Vite, Node.js, Express, MongoDB and Stripe.
 
+## Live Links
+
+- Live Website: https://greenbasket-client-bice.vercel.app
+- Backend API: https://greenbasket-server-two.vercel.app
+
+## Problems This Project Solves
+
+- Grocery shopping takes time and travel. GreenBasket lets customers order groceries online and get them delivered to their door.
+- Customers often cannot compare prices, check stock, or find products across many stores. GreenBasket puts products from multiple stores in one place.
+- Store owners struggle to track inventory and orders. The manager dashboard gives them tools to manage products, stock, and incoming orders.
+- Manual order and payment tracking is slow and error-prone. GreenBasket handles orders, payments, and status updates in one system.
+- Customers need help choosing products. The AI Grocery Assistant gives recommendations, alternatives, and shopping lists.
+- Administrators need a clear view of the whole platform. The admin dashboard shows users, stores, products, orders, and revenue.
+
 ## Main Features
 
 ### Customer

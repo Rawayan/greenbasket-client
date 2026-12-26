@@ -28,7 +28,7 @@ const FeaturedProductsSection = ({ products = [] }) => {
               Handpicked for you
             </span>
 
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
               {featured.length > 0
                 ? "Featured Products"
                 : "Popular Picks"}

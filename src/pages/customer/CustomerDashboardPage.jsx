@@ -191,7 +191,7 @@ const CustomerDashboardPage = () => {
   const hasOrderHistory = orderHistory.some((item) => item.orders > 0);
 
   return (
-    <div className="bg-[#f8faf8] py-8 sm:py-10">
+    <div className="bg-transparent py-8 sm:py-10">
       <Container className="space-y-6 sm:space-y-8">
         <motion.section
           initial={{ opacity: 0, y: 16 }}

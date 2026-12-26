@@ -10,14 +10,14 @@ const AdminDashboardLayout = () => {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#f7f9f7] lg:flex">
+    <div className="min-h-screen bg-transparent lg:flex">
       <AdminSidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-100 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--gb-border)] bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"

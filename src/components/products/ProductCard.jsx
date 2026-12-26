@@ -3,7 +3,6 @@ import { ShoppingCart, Star, Package } from "../../components/ui/icons";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
@@ -28,13 +27,11 @@ const ProductCard = ({ product }) => {
     product.image ||
     "";
 
-  const categoryName =
-    product.category?.name || "Grocery";
+  const categoryName = product.category?.name || "Grocery";
 
   const stock = Number(product.stock || 0);
 
-  const available =
-    product.isAvailable !== false && stock > 0;
+  const available = product.isAvailable !== false && stock > 0;
 
   const discount =
     Number(product.discountPercentage) ||
@@ -78,81 +75,102 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-brand-100 bg-gradient-to-b from-white to-brand-50/40 shadow-[0_10px_30px_rgb(22_101_52/0.07)] transition duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-[0_24px_55px_rgb(22_101_52/0.18)]">
+      <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-brand-200/40 blur-2xl transition-opacity duration-500 group-hover:opacity-100 opacity-60" />
+
       <Link
         to={`/products/${product._id}`}
-        className="relative block aspect-[4/3] overflow-hidden bg-gray-50"
+        className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-br from-brand-50 to-accent-50"
       >
         {image ? (
           <img
             src={image}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-gray-300">
+          <div className="flex h-full items-center justify-center text-brand-200">
             <Package size={48} />
           </div>
         )}
 
-        {discount > 0 && (
-          <div className="absolute left-3 top-3">
-            <Badge variant="danger">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+        <div className="absolute left-3 top-3 flex flex-col gap-2">
+          {discount > 0 && (
+            <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-md">
               {discount}% OFF
-            </Badge>
-          </div>
-        )}
+            </span>
+          )}
+        </div>
 
         <div className="absolute right-3 top-3">
-          <Badge variant={available ? "success" : "danger"}>
+          <span
+            className={[
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-md backdrop-blur",
+              available
+                ? "bg-white/85 text-emerald-700"
+                : "bg-gray-900/80 text-white",
+            ].join(" ")}
+          >
+            <span
+              className={[
+                "h-1.5 w-1.5 rounded-full",
+                available ? "bg-emerald-500" : "bg-red-400",
+              ].join(" ")}
+            />
             {available ? "In Stock" : "Out of Stock"}
-          </Badge>
+          </span>
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
-          {categoryName}
-        </p>
+      <div className="relative flex flex-1 flex-col p-5">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-brand-100">
+            {categoryName}
+          </span>
+
+          {product.rating && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-500">
+              <Star size={13} fill="currentColor" />
+              {Number(product.rating).toFixed(1)}
+            </span>
+          )}
+        </div>
 
         <Link to={`/products/${product._id}`}>
-          <h3 className="line-clamp-2 min-h-12 font-bold text-gray-900 transition hover:text-brand-700">
+          <h3 className="line-clamp-2 min-h-14 font-display text-xl font-bold leading-snug text-brand-900 transition hover:text-brand-700">
             {product.name}
           </h3>
         </Link>
 
         {product.store?.name && (
-          <p className="mt-1 truncate text-xs text-gray-500">
-            Store: {product.store.name}
+          <p className="mt-1.5 truncate text-xs text-gray-500">
+            by {product.store.name}
           </p>
         )}
 
-        <p className="mt-1 text-xs text-gray-500">Unit: {product.unit || "piece"}</p>
+        <p className="mt-1 text-xs text-gray-500">
+          Unit: {product.unit || "piece"}
+        </p>
 
-        <div className="mt-3 flex items-center gap-2">
-          <span className="text-lg font-extrabold text-brand-800">
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          <span className="font-display text-2xl font-extrabold text-brand-700">
             {formatPrice(product.price)}
           </span>
 
           {product.compareAtPrice > product.price && (
-            <span className="text-xs text-gray-400 line-through">
+            <span className="pb-1 text-sm text-gray-400 line-through">
               {formatPrice(product.compareAtPrice)}
             </span>
           )}
         </div>
 
-        {product.rating && (
-          <div className="mt-2 flex items-center gap-1 text-xs text-amber-500">
-            <Star size={14} fill="currentColor" />
-            <span className="font-semibold">{Number(product.rating).toFixed(1)}</span>
-          </div>
-        )}
-
-        <div className="mt-auto flex flex-col gap-2 pt-4">
+        <div className="mt-auto flex flex-col gap-2 pt-5">
           <Link
             to={`/products/${product._id}`}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-100 bg-white px-3 py-2 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-50"
           >
             View Details
           </Link>

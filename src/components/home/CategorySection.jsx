@@ -9,7 +9,7 @@ const CategorySection = ({ categories = [] }) => {
   }
 
   return (
-    <section className="bg-gray-50 py-16 sm:py-20">
+    <section className="bg-transparent py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -18,7 +18,7 @@ const CategorySection = ({ categories = [] }) => {
               Explore our collection
             </span>
 
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
               Shop by Category
             </h2>
 

@@ -21,7 +21,7 @@ const OrderPlacedPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-14">
+    <div className="min-h-screen bg-transparent py-14">
       <Container narrow>
         <div className="rounded-3xl border border-gray-100 bg-white p-7 text-center shadow-sm sm:p-10">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-700">

@@ -11,6 +11,8 @@ const AuthLayout = () => {
     <main className="grid min-h-screen bg-white lg:grid-cols-2">
       {/* Left promotional panel */}
       <section className="relative hidden overflow-hidden bg-brand-950 px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
+        <div className="absolute -right-28 -top-28 h-96 w-96 rounded-full bg-brand-700/30 blur-3xl" />
+        <div className="absolute -bottom-36 -left-28 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl" />
         <div className="absolute -right-28 -top-28 h-96 w-96 rounded-full bg-brand-800/50 blur-3xl" />
 
         <div className="absolute -bottom-36 -left-28 h-96 w-96 rounded-full bg-brand-700/30 blur-3xl" />
@@ -25,7 +27,7 @@ const AuthLayout = () => {
             className="h-12 w-12 rounded-xl object-contain"
           />
 
-          <span className="text-2xl font-extrabold">
+          <span className="font-logo text-3xl font-bold">
             GreenBasket
           </span>
         </Link>

@@ -22,7 +22,7 @@ const HomePromoBanner = () => {
             Fresh choices start here
           </span>
 
-          <h2 className="mt-6 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-6 font-display text-3xl font-semibold leading-tight text-white sm:text-4xl lg:text-5xl">
             Make your everyday shopping simpler.
           </h2>
 

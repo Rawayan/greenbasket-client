@@ -193,7 +193,7 @@ const PaymentSuccessPage = () => {
   const isRefunded = payment?.status === "refunded";
 
   return (
-    <div className="min-h-[70vh] bg-gray-50 py-14">
+    <div className="min-h-[70vh] bg-transparent py-14">
       <Container size="narrow">
         <div className="rounded-3xl border border-gray-100 bg-white p-7 text-center shadow-sm sm:p-10">
           {isPaid ? (

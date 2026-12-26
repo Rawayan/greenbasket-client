@@ -243,7 +243,7 @@ const ProductDetailsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8faf8] py-8 sm:py-12">
+    <div className="min-h-screen bg-transparent py-8 sm:py-12">
       <Container>
         <nav
           aria-label="Breadcrumb"
@@ -287,7 +287,7 @@ const ProductDetailsPage = () => {
               </Badge>
             </div>
 
-            <h1 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">
+            <h1 className="font-display text-2xl font-semibold text-gray-900 sm:text-3xl">
               {product.name}
             </h1>
 

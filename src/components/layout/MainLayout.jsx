@@ -5,7 +5,7 @@ import Footer from "./Footer";
 
 const MainLayout = () => {
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8faf8]">
+    <div className="flex min-h-screen flex-col bg-transparent">
       <Navbar />
 
       <main className="min-h-[60vh] flex-1">

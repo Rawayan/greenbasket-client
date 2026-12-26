@@ -13,8 +13,10 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-brand-950 text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-6 lg:px-8">
+    <footer className="bg-brand-950 text-white relative overflow-hidden">
+      <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-700/20 blur-3xl" />
+      <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-accent-500/10 blur-3xl" />
+      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
 
           {/* Brand */}
@@ -26,7 +28,7 @@ const Footer = () => {
                 className="h-11 w-11 rounded-xl object-contain"
               />
 
-              <span className="font-brand text-2xl">
+              <span className="font-logo text-2xl font-bold">
                 GreenBasket
               </span>
             </Link>

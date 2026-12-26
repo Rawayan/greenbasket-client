@@ -253,7 +253,7 @@ const ShopPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 sm:py-14">
+    <div className="min-h-screen bg-transparent py-10 sm:py-14">
       <Container>
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -266,7 +266,7 @@ const ShopPage = () => {
               GREENBASKET MARKETPLACE
             </div>
 
-            <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">
+            <h1 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">
               Shop Fresh & Quality Groceries
             </h1>
 
